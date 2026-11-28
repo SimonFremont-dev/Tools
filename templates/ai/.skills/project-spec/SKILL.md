@@ -10,7 +10,7 @@ description: Interactively define or update a project's spec by asking questions
 Ask the user, batching related questions together:
 
 - Project name and module/import path (e.g. `github.com/me/myapp`)?
-- Language: `go` | `node` | `python`?
+- Language: `go` | `node` | `python` | `react`?
 - Framework and main libraries (e.g. gorilla/mux, express, fastapi)?
 - Database(s): `postgres`, `mysql`, `sqlite`, `none`, or comma-separated for
   several (e.g. `postgres,mysql`)? Drives the `--db` flag, one `atlas.<db>.hcl`

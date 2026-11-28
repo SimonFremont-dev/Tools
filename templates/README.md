@@ -4,19 +4,24 @@ Project templates organized by stage. See [docs/conventions.md](../docs/conventi
 for the layout rules and placeholders.
 
 - `bootstrap/common/` — language-independent files (LICENSE, .gitattributes, .editorconfig)
-- `bootstrap/<lang>/` — project skeleton per language (`go`, `node`, `python`);
-  `go` follows the [Standard Go Project Layout](https://github.com/golang-standards/project-layout)
+- `bootstrap/<lang>/` — project skeleton per language (`go`, `node`, `python`, `react`);
+  `go` follows the [Standard Go Project Layout](https://github.com/golang-standards/project-layout),
+  `react` is a Vite + React + TypeScript SPA (`index.html`, `src/main.tsx`, `src/App.tsx`)
 - `dev/` — local development environment: `Makefile` + per-language `Makefile.lang`
   overlay, `.tool-versions`, `.env.example`, `docker-compose.yml`, devcontainer
+  (`react` overlay: `npm ci` / `npm run dev` / `vitest` / `npm run build`)
 - `quality/` — pre-commit, markdownlint; per language: `.golangci.yml` (all
   linters enabled, info/warning/error severity map + `scripts/lint-report.sh`
-  health summary via `make lint-report`), eslint/prettier/commitlint, ruff/mypy
+  health summary via `make lint-report`), eslint/prettier/commitlint (`react`
+  overlay: flat `eslint.config.js` with typescript-eslint + react-hooks +
+  react-refresh on `src/**/*.{ts,tsx}`), ruff/mypy
 - `build/` — per-language multi-stage `Dockerfile` + `.dockerignore` at the project
-  root, Go release config (`.goreleaser.yaml`)
+  root, Go release config (`.goreleaser.yaml`); `react` overlay: node build stage
+  (`npm ci && npm run build`) + nginx serving `dist/`
 - `cicd/` — standardized pipeline: `ci.yml` with 6 merge gates (pre-checks,
   format, lint, security, test, build — all via make targets), `docker.yml`
   (publish to ghcr), `cd.yml` (validate + deploy staging), go-only `release.yml`
-  (goreleaser), `PIPELINE.md` documenting the gates, Dependabot per language,
+  (goreleaser), `PIPELINE.md` documenting the gates, Dependabot per language (npm for `node`/`react`),
   PR/issue templates
 - `kubernetes/` — kustomize base + dev/staging/prod overlays under `deployments/`,
   root `skaffold.yaml`, secrets guidance in `deployments/README.md`

@@ -21,7 +21,7 @@ Rendered by the scaffold engine (`scaffold.go`) before files are written:
 
 - `{{PROJECT}}` — project name
 - `{{MODULE}}` — module / import path (defaults to the project name)
-- `{{LANG}}` — language key (`go`, `node`, `python`)
+- `{{LANG}}` — language key (`go`, `node`, `python`, `react`)
 - `{{YEAR}}` — current year
 - `{{IMAGE}}` — container image reference: `ghcr.io/<owner>/<repo>` when
   `{{MODULE}}` is a `github.com/...` path, else the project name
