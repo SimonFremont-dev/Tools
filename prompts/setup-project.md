@@ -7,7 +7,7 @@ the Tools repository first.
 ## Project specification
 
 - Project name: `{{PROJECT}}`
-- Language: `{{LANGUAGE}}` (`go` | `node` | `python`)
+- Language: `{{LANGUAGE}}` (`go` | `node` | `python` | `react`)
 - Module / import path: `{{MODULE}}`
 - Framework: `{{FRAMEWORK}}`
 - Database and dependencies: `{{DATABASE}}`
