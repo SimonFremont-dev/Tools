@@ -45,8 +45,8 @@ real `.env` values, the deploy step in `cd.yml`, the ingress host.
 
 List every tool/technology now present in the project, detected from:
 `go.mod` / `package.json` / `pyproject.toml`, `Dockerfile`, `docker-compose.yml`,
-`.github/workflows/`, `deployments/`, `Makefile` targets, `.skills/`, plus the
-answers from step 1 (frameworks, databases).
+`.github/workflows/`, `deployments/`, `Makefile` targets, `.skills/`, `.hooks/`,
+plus the answers from step 1 (frameworks, databases).
 
 Check each against the Tools repo `templates/` tree:
 `bootstrap/<lang>/`, `<stage>/` (dev, quality, build, cicd, kubernetes, ai, docs)

@@ -59,6 +59,7 @@ Usage:
   tools list
   tools new <project> --lang go --db postgres[,mysql] [--module PATH] [--dir DIR]
            [--stages dev,quality] [--git] [--force]
+           --git also points core.hooksPath at githooks/ when the quality stage is applied
   tools apply <stage> --dir DIR [--lang go] [--db postgres[,mysql]] [--project NAME] [--force]
 
 Environment:
@@ -97,7 +98,7 @@ func cmdNew(args []string) error {
 	module := flagSet.String("module", "", "module path (default: project name)")
 	dir := flagSet.String("dir", "", "target directory (default: ./<project>)")
 	stages := flagSet.String("stages", "", "comma-separated extra stages (dev,quality,...)")
-	gitInit := flagSet.Bool("git", false, "run git init in the new project")
+	gitInit := flagSet.Bool("git", false, "run git init in the new project and enable its githooks")
 	force := flagSet.Bool("force", false, "overwrite existing files")
 
 	positional, err := parseArgs(flagSet, args)
@@ -134,6 +135,13 @@ func cmdNew(args []string) error {
 		err = command.RunIn(target, "git", "init")
 		if err != nil {
 			return fmt.Errorf("new: git init: %w", err)
+		}
+
+		if _, statErr := os.Stat(filepath.Join(target, "githooks")); statErr == nil {
+			err = command.RunIn(target, "git", "config", "core.hooksPath", "githooks")
+			if err != nil {
+				return fmt.Errorf("new: git config core.hooksPath: %w", err)
+			}
 		}
 	}
 

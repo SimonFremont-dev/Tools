@@ -23,7 +23,7 @@ The project's database structure history lives in `migrations/`, managed by
 
 ## Rules
 
-- Never edit or delete an already-applied/merged migration — add a new one.
 - One logical change per migration, descriptive name.
 - Migrations must replay cleanly on an empty dev database (`dev_url`).
-- Run `make db-lint` before merging (CI gate).
+- The db-lint gate (run `make db-lint` before merging; never edit an
+  already-applied migration) lives in `.hooks/db-lint.md`.

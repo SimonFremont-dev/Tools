@@ -28,8 +28,10 @@ for the layout rules and placeholders.
 - `ai/` — `AGENTS.md` + `.skills/` skill set: `project-spec` (interactive spec
   Q&A, scaffolds via the CLI, alerts on tools without conventions in Tools),
   practice skills `tdd` / `clean-code` / `clean-architecture` (language- and
-  tool-agnostic, linkable to any project's skill set) + `.rules/` with per-language
-  rules (always-on language conventions, e.g. `go/.rules/go-conventions.md` for `go`)
+  tool-agnostic, linkable to any project's skill set) + `.hooks/` with the enforced
+  quality gates (pre-commit, pre-push, CI gates, db-lint) + `.rules/` with
+  per-language rules (always-on language conventions, e.g.
+  `go/.rules/go-conventions.md` for `go`)
 - `docs/` — `docs/` index + `spec.md` (project spec), ADR template, runbook,
   `git-workflow.md` (conventional commits + branches), and a generated-project `CONTRIBUTING.md`
 - `database/` — Atlas schema management: `migrations/` + README, per-engine

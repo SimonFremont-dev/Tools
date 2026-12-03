@@ -16,6 +16,8 @@ This project was scaffolded from the Tools library
 
 ## Changing the project setup with an agent
 
+- Hooks live in `.hooks/` — the enforced quality gates (pre-commit, pre-push,
+  CI merge gates, db-lint) and the hook files that implement them.
 - Rules live in `.rules/` — always-on conventions, including the language
   conventions for `{{LANG}}` (if present).
 - Skills live in `.skills/` — this project's skill set:

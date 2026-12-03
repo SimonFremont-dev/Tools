@@ -14,6 +14,7 @@ setup, re-run the skill — it asks the questions and re-applies the stages.
 - CI/CD: github-actions — see `PIPELINE.md` and `.github/workflows/`
 - Deployment target: TODO (`none` | `docker-compose` | `kubernetes` — see `deployments/`)
 - Stages applied from the Tools repo: bootstrap, dev, quality, build, cicd, kubernetes, ai, docs, database
+- Hooks (`.hooks/`): pre-commit, pre-push, ci-gates, db-lint
 - Rules (`.rules/`): {{LANG}} language conventions
 - Skill set (`.skills/`): project-spec, tdd, clean-code, clean-architecture, sql-migrations, git-conventions
 - Coverage alerts — tools used here with NO conventions in the Tools repo
