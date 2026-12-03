@@ -137,7 +137,8 @@ func cmdNew(args []string) error {
 			return fmt.Errorf("new: git init: %w", err)
 		}
 
-		if _, statErr := os.Stat(filepath.Join(target, "githooks")); statErr == nil {
+		_, statErr := os.Stat(filepath.Join(target, "githooks"))
+		if statErr == nil {
 			err = command.RunIn(target, "git", "config", "core.hooksPath", "githooks")
 			if err != nil {
 				return fmt.Errorf("new: git config core.hooksPath: %w", err)
