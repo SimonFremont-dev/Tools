@@ -16,6 +16,6 @@ setup, re-run the skill — it asks the questions and re-applies the stages.
 - Stages applied from the Tools repo: bootstrap, dev, quality, build, cicd, kubernetes, ai, docs, database
 - Hooks (`.hooks/`): pre-commit, pre-push, ci-gates, db-lint
 - Rules (`.rules/`): {{LANG}} language conventions
-- Skill set (`.skills/`): project-spec, tdd, clean-code, clean-architecture, sql-migrations, git-conventions
+- Skill set (`.skills/`): orchestrate + step skills (project-spec, design, plan, implement, verify, commit, pr), tdd, clean-code, clean-architecture, sql-migrations, git-conventions
 - Coverage alerts — tools used here with NO conventions in the Tools repo
   (researched good practices should be added as templates): TODO

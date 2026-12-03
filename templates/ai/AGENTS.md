@@ -21,8 +21,11 @@ This project was scaffolded from the Tools library
 - Rules live in `.rules/` — always-on conventions, including the language
   conventions for `{{LANG}}` (if present).
 - Skills live in `.skills/` — this project's skill set:
-  - `project-spec` — redefine the spec by answering questions, re-apply stages
-    with the `tools` CLI, alert on tools that have no conventions in the Tools repo
+  - `orchestrate` — run the whole project flow (spec → design → plan →
+    implement → verify → commit → pr), each step reading the previous step's
+    markdown output under `docs/`
+  - step skills: `project-spec`, `design`, `plan`, `implement`, `verify`,
+    `commit`, `pr` (normally driven by `orchestrate`, not called directly)
   - `tdd`, `clean-code`, `clean-architecture` — practice skills (linkable to any
     project; prune the ones this project does not follow)
   - `sql-migrations` (Atlas: migrations/ + atlas.sum, atlas.hcl) and

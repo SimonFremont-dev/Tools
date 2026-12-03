@@ -28,6 +28,6 @@ the stages, and alerts on tools missing from the Tools templates.
 5. Add build, release and container files from `templates/build` (multi-stage Dockerfile, `.dockerignore`, release config).
 6. Add the CI/CD pipeline for `{{CICD}}` from `templates/cicd`, matching `{{LANGUAGE}}`.
 7. If `{{DEPLOY_TARGET}}` is `kubernetes`, add manifests from `templates/kubernetes`; if `docker-compose`, extend `docker-compose.yml` with the app service.
-8. Add AI assets from `templates/ai` (`AGENTS.md`, practice skills and per-language rules for `{{LANGUAGE}}`).
+8. Add AI assets from `templates/ai` (`AGENTS.md`, the `orchestrate` flow skills, practice skills and per-language rules for `{{LANGUAGE}}`).
 9. Complete the docs from `templates/docs` (README, CONTRIBUTING, git-workflow, first ADR for `{{FRAMEWORK}}`).
 10. Verify: run lint, tests and build; resolve every `TODO` left by the templates.

@@ -1,6 +1,8 @@
 ---
 name: project-spec
-description: Interactively define or update a project's spec by asking questions (language, framework, tools, CI/CD, deployment), scaffold or update the project with the Tools templates, then alert on any tool that has no conventions in the Tools repo.
+description: Interactively define or update a project's spec by asking questions (language, framework, tools, CI/CD, deployment), scaffold or update the project with the Tools templates, then alert on any tool that has no conventions in the Tools repo. Step 1 of the project flow (orchestrated by the `orchestrate` skill).
+input: user answers (interactive)
+output: docs/spec.md
 ---
 
 # Project spec
@@ -25,8 +27,10 @@ Ask the user, batching related questions together:
   (e.g. `.rules/go-conventions.md` for `go`). Remove the SKILL.md dirs of the
   skills the project does not follow, and list the chosen ones in `AGENTS.md`.
 
-Record the answers as the project spec (a short markdown summary the user can
-edit later, e.g. `docs/spec.md`).
+Record the answers as the project spec in `docs/spec.md` (a short markdown
+summary the user can edit later) — this file is the input of the `design`
+step. To run the whole project flow (spec → design → plan → implement →
+verify → commit → pr), use the `orchestrate` skill instead of stopping here.
 
 ## 2. Scaffold or update with the Tools templates
 
