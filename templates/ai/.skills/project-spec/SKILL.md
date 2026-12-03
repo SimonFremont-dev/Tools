@@ -20,9 +20,10 @@ Ask the user, batching related questions together:
 - Deployment target: `none` | `docker-compose` | `kubernetes`?
 - Which stages to (re)apply: `dev`, `quality`, `build`, `cicd`, `kubernetes`, `ai`, `docs`?
 - Which practice skills should this project enforce (the linkable skill set)?
-  Available in `.skills/`: `tdd`, `clean-code`, `clean-architecture` (plus
-  language skills like `go`). Remove the SKILL.md dirs of the ones the project
-  does not follow, and list the chosen ones in `AGENTS.md`.
+  Available in `.skills/`: `tdd`, `clean-code`, `clean-architecture`. Language
+  conventions are not skills: they live as always-on rules in `.rules/`
+  (e.g. `.rules/go-conventions.md` for `go`). Remove the SKILL.md dirs of the
+  skills the project does not follow, and list the chosen ones in `AGENTS.md`.
 
 Record the answers as the project spec (a short markdown summary the user can
 edit later, e.g. `docs/spec.md`).

@@ -16,6 +16,8 @@ This project was scaffolded from the Tools library
 
 ## Changing the project setup with an agent
 
+- Rules live in `.rules/` — always-on conventions, including the language
+  conventions for `{{LANG}}` (if present).
 - Skills live in `.skills/` — this project's skill set:
   - `project-spec` — redefine the spec by answering questions, re-apply stages
     with the `tools` CLI, alert on tools that have no conventions in the Tools repo
@@ -23,6 +25,5 @@ This project was scaffolded from the Tools library
     project; prune the ones this project does not follow)
   - `sql-migrations` (Atlas: migrations/ + atlas.sum, atlas.hcl) and
     `git-conventions` (conventional commits + conventional branch names)
-  - language skill: `{{LANG}}` (if present)
 - Re-apply a stage: `tools apply <stage> --lang {{LANG}} --dir . [--force]`
   (build the CLI from the Tools repo: `go build -o bin/tools ./cmd/tools`).
