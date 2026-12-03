@@ -10,14 +10,14 @@ output: docs/verification.md
 Read the input `docs/implementation.md`, then run the full local gate set and
 write `docs/verification.md` with the results.
 
-## Commands (see `.hooks/ci-gates.md` for the CI equivalents)
+## Commands (see `.rules/ci-gates.md` for the CI equivalents)
 
 - `make fmt` then `make fmt-check`
 - `make lint` (and `make lint-report` for the severity health summary)
 - `make security`
 - `make test`
 - `make build`
-- `make db-lint` if migrations were added (see `.hooks/db-lint.md`)
+- `make db-lint` if migrations were added (see `.rules/db-lint.md`)
 
 ## What goes in docs/verification.md
 

@@ -11,10 +11,10 @@ Read the input `docs/verification.md`; refuse to commit unless it ends with
 "all gates green: yes".
 
 - Branch: conventional branch name per the `git-conventions` skill and
-  `.hooks/pre-push.md` (e.g. `feat/<description>`), branched off `main`.
+  `.rules/pre-push.md` (e.g. `feat/<description>`), branched off `main`.
 - Stage the changes, then commit with one conventional commit per logical
   change: `<type>[scope]: <description>` (imperative, lowercase, no trailing
   period; `!` for breaking changes). The `conventional-pre-commit` hook
-  (`.hooks/pre-commit.md`) validates the message.
+  (`.rules/pre-commit.md`) validates the message.
 - Append an entry to `docs/commits.md` (create it if missing):
   `- <sha> <type>(<scope>): <description> — verified: all gates green`

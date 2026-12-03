@@ -16,10 +16,12 @@ This project was scaffolded from the Tools library
 
 ## Changing the project setup with an agent
 
-- Hooks live in `.hooks/` — the enforced quality gates (pre-commit, pre-push,
-  CI merge gates, db-lint) and the hook files that implement them.
-- Rules live in `.rules/` — always-on conventions, including the language
-  conventions for `{{LANG}}` (if present).
+- Hooks live in `.hooks/` — AI agent hooks (`hooks.json`): `notify.sh` plays a
+  ding from `.hooks/sounds/` (e.g. `ding.wav`) on Notification/Stop, i.e. when
+  the agent is waiting for an instruction or an answer to continue.
+- Rules live in `.rules/` — always-on conventions and good practices: the
+  enforced quality gates (pre-commit, pre-push, CI gates, db-lint) plus the
+  language conventions for `{{LANG}}` (if present).
 - Skills live in `.skills/` — this project's skill set:
   - `orchestrate` — run the whole project flow (spec → design → plan →
     implement → verify → commit → pr), each step reading the previous step's

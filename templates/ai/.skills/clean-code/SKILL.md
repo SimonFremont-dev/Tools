@@ -32,6 +32,6 @@ description: Clean code practices — naming, function size, error handling, no 
 ## Discipline
 
 - Run `make fmt` before committing. The enforced quality gates (format, lint,
-  security, tests, build) live in `.hooks/` and must stay green.
+  security, tests, build) live in `.rules/` and must stay green.
 - DRY, but not prematurely: duplicate twice, abstract on the third occurrence.
 - Boy-scout rule: leave the code you touch cleaner than you found it.

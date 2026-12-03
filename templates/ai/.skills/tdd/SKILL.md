@@ -26,6 +26,6 @@ description: Test-driven development workflow — red/green/refactor, behavior-f
   `docker-compose.yml` services (`make docker-up`).
 - Coverage is a signal, not a target: use it to find untested behavior, not to
   hit a number. The `test` CI gate and the `lint-report` health summary are
-  defined in `.hooks/ci-gates.md`.
+  defined in `.rules/ci-gates.md`.
 - If a test is slow or flaky, fix it or move it — a suite people skip is
   worse than no suite.

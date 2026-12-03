@@ -23,7 +23,7 @@ the stages, and alerts on tools missing from the Tools templates.
 1. Bootstrap the project: `tools new {{PROJECT}} --lang {{LANGUAGE}} --module {{MODULE}} --stages dev --git`.
    Go projects follow the Standard Go Project Layout (`cmd/`, `internal/`, `pkg/`, ...).
 2. Fill in the local dev environment from `templates/dev` (Makefile targets for `{{LANGUAGE}}`, `.env.example`, `docker-compose.yml` for `{{DATABASE}}`).
-3. Add quality tooling for `{{LANGUAGE}}` from `templates/quality`, including the conventional-branch pre-push hook (auto-enabled by `tools new --git`, or `make hooks`) and the conventional-commit pre-commit hook; see `templates/docs/docs/git-workflow.md` and `templates/ai/.hooks/`.
+3. Add quality tooling for `{{LANGUAGE}}` from `templates/quality`, including the conventional-branch pre-push hook (auto-enabled by `tools new --git`, or `make hooks`) and the conventional-commit pre-commit hook; see `templates/docs/docs/git-workflow.md` and `templates/ai/.rules/`.
 4. Add database management from `templates/database` with `--db {{DATABASE}}` (Atlas `atlas.hcl` + `migrations/`; postgres/mysql/sqlite).
 5. Add build, release and container files from `templates/build` (multi-stage Dockerfile, `.dockerignore`, release config).
 6. Add the CI/CD pipeline for `{{CICD}}` from `templates/cicd`, matching `{{LANGUAGE}}`.

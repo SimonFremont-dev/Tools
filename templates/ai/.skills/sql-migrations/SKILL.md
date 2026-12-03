@@ -26,4 +26,4 @@ The project's database structure history lives in `migrations/`, managed by
 - One logical change per migration, descriptive name.
 - Migrations must replay cleanly on an empty dev database (`dev_url`).
 - The db-lint gate (run `make db-lint` before merging; never edit an
-  already-applied migration) lives in `.hooks/db-lint.md`.
+  already-applied migration) lives in `.rules/db-lint.md`.

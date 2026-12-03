@@ -25,4 +25,4 @@ results) and write `docs/pr.md`, then create the PR with it.
 - Push the branch and open the PR against `main` (`gh pr create --draft`
   unless the user asked for ready-for-review), with `--title`/`--body` from
   `docs/pr.md`.
-- The six CI merge gates (`.hooks/ci-gates.md`) must pass before merge.
+- The six CI merge gates (`.rules/ci-gates.md`) must pass before merge.

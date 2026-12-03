@@ -31,9 +31,10 @@ for the layout rules and placeholders.
   and writing its own (spec → design → plan → implementation → verification →
   commits → pr); plus practice skills `tdd` / `clean-code` / `clean-architecture`
   (language- and tool-agnostic, linkable to any project's skill set) + `.hooks/`
-  with the enforced quality gates (pre-commit, pre-push, CI gates, db-lint) +
-  `.rules/` with per-language rules (always-on language conventions, e.g.
-  `go/.rules/go-conventions.md` for `go`)
+  with the AI agent hooks (`hooks.json` + `notify.sh` + `sounds/`, e.g. a ding
+  when the agent waits for input) + `.rules/` with the enforced quality gates
+  (pre-commit, pre-push, CI gates, db-lint) and per-language rules (always-on
+  language conventions, e.g. `go/.rules/go-conventions.md` for `go`)
 - `docs/` — `docs/` index + `spec.md` (project spec), ADR template, runbook,
   `git-workflow.md` (conventional commits + branches), and a generated-project `CONTRIBUTING.md`
 - `database/` — Atlas schema management: `migrations/` + README, per-engine
