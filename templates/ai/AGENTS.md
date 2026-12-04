@@ -20,22 +20,33 @@ This project was scaffolded from the Tools library
   ding from `.hooks/sounds/` (e.g. `ding.wav`) on Notification/Stop, i.e. when
   the agent is waiting for an instruction or an answer to continue.
   `tools new` / `tools apply` register `hooks.json` into `.claude/settings.json`.
-- Rules live in `.rules/` — always-on conventions and good practices: the
-  enforced quality gates (pre-commit, pre-push, CI gates, db-lint) plus the
-  language conventions for `{{LANG}}` (if present).
+- Rules live in `.rules/` — always-on conventions and good practices:
+  - Quality gates: `pre-commit`, `pre-push`, `ci-gates`, `db-lint`
+  - Language conventions: `.rules/<language>-conventions.md` (e.g., `.rules/go-conventions.md`)
+  - **Architecture**: `.rules/clean-architecture.md`
+  - **Code quality**: `.rules/clean-code.md`
+  - **Testing**: `.rules/tdd.md`
+  - **Git workflow**: `.rules/git-conventions.md`
 - Skills live in `.skills/` — this project's skill set:
   - `orchestrate` — run the whole project OR feature flow (see workflows below)
-  - step skills: `project-spec`, `setup-project`, `feature-spec`, `design`, `plan`,
-    `implement`, `verify`, `commit`, `pr`
-    - **`project-spec`** — creates `docs/project-spec.md` (GLOBAL, one per project, includes git settings)
-    - **`setup-project`** — automatically executes `tools new`/`tools apply` from project spec
-    - **`feature-spec`** — creates `docs/features/<feature>-spec.md` + **git branch** (if git enabled)
-    - **`commit`** — commits to **current branch** (feature branch if git enabled)
-    - **`pr`** — creates PR from **current branch to main** (if git enabled)
-  - `tdd`, `clean-code`, `clean-architecture` — practice skills (linkable to any
-    project; prune the ones this project does not follow)
-  - `sql-migrations` (Atlas: migrations/ + atlas.sum, atlas.hcl) and
-    `git-conventions` (conventional commits + conventional branch names)
+  - **Step skills** (user-invocable):
+    - `project-spec` — creates `docs/project-spec.md` (GLOBAL, one per project, includes git settings)
+    - `setup-project` — automatically executes `tools new`/`tools apply` from project spec
+    - `feature-spec` — creates `docs/features/<feature>-spec.md` + **git branch** (if git enabled)
+    - `design` — creates technical design
+    - `plan` — creates task plan
+    - `implement` — implements with TDD
+    - `verify` — runs tests and quality gates
+    - `commit` — commits to **current branch** (feature branch if git enabled)
+    - `pr` — creates PR from **current branch to main** (if git enabled)
+  - **Rule-based skills** (model-only, not user-invocable):
+    - `clean-architecture` — references `.rules/clean-architecture.md`
+    - `clean-code` — references `.rules/clean-code.md`
+    - `tdd` — references `.rules/tdd.md`
+    - `git-conventions` — references `.rules/git-conventions.md`
+    - These are loaded automatically by step skills when needed
+  - **Tool skills**:
+    - `sql-migrations` (Atlas: migrations/ + atlas.sum, atlas.hcl)
 - Re-apply a stage: `tools apply <stage> --lang {{LANG}} --dir . [--force]`
   (build the CLI from the Tools repo: `go build -o bin/tools ./cmd/tools`).
 
@@ -68,6 +79,24 @@ the workflow:
 - No git operations are performed
 - All work happens on the current branch
 - No PRs are created automatically
+
+## Rules vs Skills
+
+### Rules (`.rules/`)
+- **Always-on**: Enforced continuously, not just during specific steps
+- **Conventions**: Define HOW things should be done
+- **Enforcement**: Via hooks, CI gates, and code reviews
+- **Examples**: clean-architecture, clean-code, tdd, git-conventions, ci-gates
+
+### Skills (`.skills/`)
+- **Process-driven**: Define WHAT steps to take and WHEN
+- **Workflow**: Guide through specific tasks
+- **Invocation**: Can be user-invocable or model-only
+- **Examples**: project-spec, feature-spec, design, plan, implement, commit, pr, orchestrate
+
+**Rule-based skills** (clean-architecture, clean-code, tdd, git-conventions) are
+**model-only** (not user-invocable) and simply reference the corresponding rules
+in `.rules/`. They exist to allow other skills to load them when needed.
 
 ## Project and Feature Specifications
 
@@ -164,6 +193,22 @@ All feature specifications **must reference** `docs/project-spec.md` for:
 - Practice skills to follow
 
 This ensures consistency across all features in the project.
+
+## Rules Directory Structure
+
+```
+.rules/
+├── ci-gates.md           # CI/CD quality gates
+├── clean-architecture.md # Architecture rules (was in skills)
+├── clean-code.md          # Code quality rules (was in skills)
+├── db-lint.md            # Database linting rules
+├── git-conventions.md    # Git workflow rules (was in skills)
+├── pre-commit.md         # Pre-commit hook configuration
+├── pre-push.md           # Pre-push hook configuration
+├── tdd.md                # TDD workflow rules (was in skills)
+└── <language>/           # Language-specific rules
+    └── <language>-conventions.md
+```
 
 ## Git Configuration Reference
 
