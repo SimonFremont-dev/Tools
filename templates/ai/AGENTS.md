@@ -19,7 +19,7 @@ This project was scaffolded from the Tools library
 - Hooks live in `.hooks/` — AI agent hooks (`hooks.json`): `notify.sh` plays a
   ding from `.hooks/sounds/` (e.g. `ding.wav`) on Notification/Stop, i.e. when
   the agent is waiting for an instruction or an answer to continue.
-  `tools new` / `tools apply` register `hooks.json` into `.claude/settings.json`.
+  `tools new` / `tools apply` register `hooks.json` into `.vibe/settings.json`.
 - Rules live in `.rules/` — always-on conventions and good practices:
   - Quality gates: `pre-commit`, `pre-push`, `ci-gates`, `db-lint`
   - Language conventions: `.rules/<language>-conventions.md` (e.g., `.rules/go-conventions.md`)

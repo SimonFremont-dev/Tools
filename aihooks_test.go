@@ -10,7 +10,7 @@ import (
 func TestSetupAIHooks(t *testing.T) {
 	dir := t.TempDir()
 
-	manifest := `{"hooks":{"Notification":[{"matcher":"","hooks":[{"type":"command","command":"$CLAUDE_PROJECT_DIR/.hooks/notify.sh"}]}]}}`
+	manifest := `{"hooks":{"Notification":[{"matcher":"","hooks":[{"type":"command","command":"./.hooks/notify.sh"}]}]}}`
 
 	err := os.MkdirAll(filepath.Join(dir, ".hooks"), dirPerm)
 	if err != nil {
@@ -27,7 +27,7 @@ func TestSetupAIHooks(t *testing.T) {
 		t.Fatalf("SetupAIHooks() error = %v", err)
 	}
 
-	settingsPath := filepath.Join(dir, ".claude", "settings.json")
+	settingsPath := filepath.Join(dir, ".vibe", "settings.json")
 
 	data, err := os.ReadFile(settingsPath)
 	if err != nil {
@@ -90,7 +90,7 @@ func TestSetupAIHooksNoManifest(t *testing.T) {
 		t.Fatalf("SetupAIHooks() without manifest error = %v, want nil", err)
 	}
 
-	if _, err := os.Stat(filepath.Join(dir, ".claude", "settings.json")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(dir, ".vibe", "settings.json")); !os.IsNotExist(err) {
 		t.Errorf("settings.json created without a hooks manifest: %v", err)
 	}
 }

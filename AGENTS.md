@@ -1,31 +1,252 @@
-# AGENTS.md — working on the Tools repo itself
+# AGENTS.md — agent instructions for Tools
 
-Tools is a Go library plus a template collection used to scaffold and run
-projects quickly.
+This project was scaffolded from the Tools library
+(https://github.com/SimonFremont-dev/Tools). Keep it that way.
 
-## Rules
+## Conventions
 
-- Templates live under `templates/<stage>/[<lang>/]`; always follow
-  `docs/conventions.md`: placeholders `{{PROJECT}}`, `{{MODULE}}`, `{{LANG}}`,
-  `{{YEAR}}`, `{{IMAGE}}`; `.tmpl` suffix is stripped on render; `*.sh` templates
-  are written executable; `bootstrap/common/` is merged before `bootstrap/<lang>/`;
-  language overlays are top-level `<lang>/` dirs of a stage and are merged over it.
-- No template may keep an unresolved `{{PLACEHOLDER}}` — the engine fails on it.
-- Prompts for AI agents live in `prompts/`; AI assets shipped into generated
-  projects live in `templates/ai/` (skills under `.skills/`, AI agent hooks
-  under `.hooks/` with their sounds in `.hooks/sounds/`, always-on rules —
-  quality gates and language conventions — under `.rules/` in the base and
-  language overlays).
-- Go templates for generated projects follow the Standard Go Project Layout
-  (`cmd/`, `internal/`, ... — never `src/`).
+- Language: go. Layout, lint config, Makefile targets and pipeline come
+  from the Tools templates — do not invent parallel conventions.
+- All commands go through the Makefile: `make setup run test lint fmt-check
+  security build docker-build k8s-deploy lint-report` (see `make help`-style
+  targets in the Makefile; per-language commands in `Makefile.lang`).
+- CI/CD: see `PIPELINE.md`. The merge gates are the jobs of
+  `.github/workflows/ci.yml`; never weaken them.
+- Templates and placeholder rules: `docs/conventions.md` in the Tools repo.
 
-## Checks before committing
+## Changing the project setup with an agent
 
-```sh
-gofmt -l .        # must be empty
-go vet ./...
-go test ./...
-go run ./cmd/tools list
-go run ./cmd/tools new demo --lang go --db postgres --module github.com/me/demo --stages dev,quality,build,cicd,kubernetes,ai,docs,database --dir /tmp/tools-smoke
-go run ./cmd/tools new demo --lang react --stages dev,quality,build,cicd --dir /tmp/tools-react-smoke
+- Hooks live in `.hooks/` — AI agent hooks (`hooks.json`): `notify.sh` plays a
+  ding from `.hooks/sounds/` (e.g. `ding.wav`) on Notification/Stop, i.e. when
+  the agent is waiting for an instruction or an answer to continue.
+  `tools new` / `tools apply` register `hooks.json` into `.vibe/settings.json`.
+- Rules live in `.rules/` — always-on conventions and good practices:
+  - Quality gates: `pre-commit`, `pre-push`, `ci-gates`, `db-lint`
+  - Language conventions: `.rules/<language>-conventions.md` (e.g., `.rules/go-conventions.md`)
+  - **Architecture**: `.rules/clean-architecture.md`
+  - **Code quality**: `.rules/clean-code.md`
+  - **Testing**: `.rules/tdd.md`
+  - **Git workflow**: `.rules/git-conventions.md`
+- Skills live in `.skills/` — this project's skill set:
+  - `orchestrate` — run the whole project OR feature flow (see workflows below)
+  - **Step skills** (user-invocable):
+    - `project-spec` — creates `docs/project-spec.md` (GLOBAL, one per project, includes git settings)
+    - `setup-project` — automatically executes `tools new`/`tools apply` from project spec
+    - `feature-spec` — creates `docs/features/<feature>-spec.md` + **git branch** (if git enabled)
+    - `design` — creates technical design
+    - `plan` — creates task plan
+    - `implement` — implements with TDD
+    - `verify` — runs tests and quality gates
+    - `commit` — commits to **current branch** (feature branch if git enabled)
+    - `pr` — creates PR from **current branch to main** (if git enabled)
+  - **Rule-based skills** (model-only, not user-invocable):
+    - `clean-architecture` — references `.rules/clean-architecture.md`
+    - `clean-code` — references `.rules/clean-code.md`
+    - `tdd` — references `.rules/tdd.md`
+    - `git-conventions` — references `.rules/git-conventions.md`
+    - These are loaded automatically by step skills when needed
+  - **Tool skills**:
+    - `sql-migrations` (Atlas: migrations/ + atlas.sum, atlas.hcl)
+- Re-apply a stage: `tools apply <stage> --lang go --dir . [--force]`
+  (build the CLI from the Tools repo: `go build -o bin/tools ./cmd/tools`).
+
+## Git Workflow Settings
+
+The project spec (`docs/project-spec.md`) contains **git settings** that control
+the workflow:
+
+```markdown
+## Project Setup
+- **Initialize Git**: yes/no
+- **Git Enabled**: yes/no
+- **Main Branch**: main (or custom)
+
+## Git Workflow (if Git Enabled = yes)
+- **Branch naming**: conventional commits (feat/*, fix/*, refactor/*, docs/*, chore/*)
+- **Pull request target**: main (or custom)
+- **Features create branches**: yes - Each feature creates its own branch
+- **PR review required**: yes - All PRs must be reviewed before merging
+```
+
+**When `Git Enabled = yes`:**
+- `setup-project` initializes git with `--git` flag
+- `feature-spec` creates a new branch for each feature
+- `commit` commits to the current (feature) branch
+- `pr` pushes the branch and creates a PR to main
+- **All PRs must be reviewed and approved before merging**
+
+**When `Git Enabled = no`:**
+- No git operations are performed
+- All work happens on the current branch
+- No PRs are created automatically
+
+## Rules vs Skills
+
+### Rules (`.rules/`)
+- **Always-on**: Enforced continuously, not just during specific steps
+- **Conventions**: Define HOW things should be done
+- **Enforcement**: Via hooks, CI gates, and code reviews
+- **Examples**: clean-architecture, clean-code, tdd, git-conventions, ci-gates
+
+### Skills (`.skills/`)
+- **Process-driven**: Define WHAT steps to take and WHEN
+- **Workflow**: Guide through specific tasks
+- **Invocation**: Can be user-invocable or model-only
+- **Examples**: project-spec, feature-spec, design, plan, implement, commit, pr, orchestrate
+
+**Rule-based skills** (clean-architecture, clean-code, tdd, git-conventions) are
+**model-only** (not user-invocable) and simply reference the corresponding rules
+in `.rules/`. They exist to allow other skills to load them when needed.
+
+## Project and Feature Specifications
+
+### Global Project Specification (`docs/project-spec.md`)
+
+- Created **once** per project using the `project-spec` skill
+- Contains: project name, module path, language, framework, database, stages, **git settings**
+- **Always available** as context for all features
+- **Read-only** for feature development (only updated for project-wide changes)
+- **Controls git workflow** for all features
+
+### Feature Specifications (`docs/features/<feature>-spec.md`)
+
+- Created **per feature** using the `feature-spec` skill
+- Contains: feature name, description, user stories, acceptance criteria, technical requirements
+- **References** `docs/project-spec.md` for global context and git settings
+- **Creates git branch** if `Git Enabled = yes` in project spec
+- Allows features to be developed independently while following project conventions
+
+## Workflows
+
+### Project Setup Flow (run once)
+```
+1. project-spec     → docs/project-spec.md   (global context + git settings)
+2. setup-project    → docs/setup.md           (scaffold project)
+3. design           → docs/design.md         (overall architecture)
+4. plan             → docs/plan.md           (initial tasks)
+5. implement        → docs/implementation.md
+6. verify           → docs/verification.md
+7. commit           → docs/commits.md        (commits to current branch)
+8. pr               → docs/pr.md             (creates PR if git enabled)
+```
+
+Use `orchestrate` skill to run this entire flow automatically.
+
+If `Git Enabled = yes`, the project will have git initialized and be ready for
+feature development with branches and PRs.
+
+### Feature Development Flow (run per feature)
+```
+1. feature-spec     → docs/features/<feature>-spec.md + git branch (if enabled)
+2. design           → docs/features/<feature>-design.md
+3. plan             → docs/features/<feature>-plan.md
+4. implement        → docs/features/<feature>-implementation.md
+5. verify           → docs/features/<feature>-verification.md
+6. commit           → append to docs/commits.md (commits to feature branch)
+7. pr               → docs/features/<feature>-pr.md (creates PR to main)
+```
+
+Use `orchestrate` skill to run this flow, which will automatically:
+- Detect existing `docs/project-spec.md`
+- Check git settings
+- Create feature branch if git enabled
+- Commit to feature branch
+- Create PR from feature branch to main
+
+### Git Branch Management
+
+When `Git Enabled = yes`:
+
+1. **Branch Creation** (in `feature-spec`):
+   - Reads git settings from `docs/project-spec.md`
+   - Creates branch: `feat/<feature-name>`, `fix/<feature-name>`, etc.
+   - Switches to the new branch
+   - Saves previous branch to `.vibe/feature-branches/<feature-name>.branch`
+
+2. **Commit** (in `commit`):
+   - Commits to the **current branch** (feature branch)
+   - Does NOT push (pushing happens in PR step)
+
+3. **PR Creation** (in `pr`):
+   - Pushes feature branch to origin
+   - Creates PR from feature branch to main
+   - Creates PR as **draft** by default
+   - Writes PR info to `docs/features/<feature>-pr.md`
+
+4. **After Merge**:
+   ```bash
+   # Return to previous branch
+   git checkout <previous-branch>
+   
+   # Optionally delete feature branch
+   git branch -d <feature-branch>
+   ```
+
+## Important: The Project Spec is the Single Source of Truth
+
+All feature specifications **must reference** `docs/project-spec.md` for:
+- Language and framework conventions
+- Database configuration
+- Quality gates and testing requirements
+- **Git settings and workflow**
+- Deployment constraints
+- Practice skills to follow
+
+This ensures consistency across all features in the project.
+
+## Rules Directory Structure
+
+```
+.rules/
+├── ci-gates.md           # CI/CD quality gates
+├── clean-architecture.md # Architecture rules (was in skills)
+├── clean-code.md          # Code quality rules (was in skills)
+├── db-lint.md            # Database linting rules
+├── git-conventions.md    # Git workflow rules (was in skills)
+├── pre-commit.md         # Pre-commit hook configuration
+├── pre-push.md           # Pre-push hook configuration
+├── tdd.md                # TDD workflow rules (was in skills)
+└── <language>/           # Language-specific rules
+    └── <language>-conventions.md
+```
+
+## Git Configuration Reference
+
+### Enable Git for a Project
+In `docs/project-spec.md`:
+```markdown
+- **Git Enabled**: yes
+- **Main Branch**: main
+```
+
+### Branch Naming Conventions
+- `feat/<feature-name>` - New features
+- `fix/<issue-name>` - Bug fixes
+- `refactor/<description>` - Code refactoring
+- `docs/<description>` - Documentation updates
+- `chore/<description>` - Maintenance tasks
+
+### PR Requirements
+- ✅ All PRs are created as **draft** by default
+- ✅ PRs must be **reviewed and approved** before merging
+- ✅ All **CI gates must pass** before merge
+- ✅ PR targets the **main branch** (or custom if specified)
+- ✅ PR contains **commit list** and **verification results**
+
+### Git Commands
+```bash
+# Check current branch
+git branch --show-current
+
+# Create and switch to new branch
+git checkout -b feat/my-feature
+
+# Push branch to origin
+git push --set-upstream origin feat/my-feature
+
+# Create PR with GitHub CLI
+gh pr create --title "feat: add my feature" --body "..." --base main --head feat/my-feature --draft
+
+# Return to previous branch
+git checkout main
 ```

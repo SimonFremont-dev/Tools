@@ -4,11 +4,7 @@
 # Sounds are stored in .hooks/sounds/.
 set -eu
 
-if [ -n "${CLAUDE_PROJECT_DIR:-}" ]; then
-  SOUND="$CLAUDE_PROJECT_DIR/.hooks/sounds/ding.wav"
-else
-  SOUND="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/sounds/ding.wav"
-fi
+SOUND="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/sounds/totally_spies.wav"
 
 if command -v afplay >/dev/null 2>&1; then
   afplay "$SOUND"

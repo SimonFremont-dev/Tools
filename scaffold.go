@@ -44,6 +44,22 @@ var (
 	ErrTargetNotEmpty = errors.New("tools: directory is not empty (use force to overwrite)")
 )
 
+// shouldSymlink returns true if the path is in .hooks, .skills, or .rules and toolsDir is set.
+func shouldSymlink(path, toolsDir string) bool {
+	if toolsDir == "" {
+		return false
+	}
+
+	// Check if path starts with or contains .hooks/, .skills/, or .rules/
+	for _, prefix := range []string{".hooks/", ".skills/", ".rules/"} {
+		if strings.HasPrefix(path, prefix) || strings.Contains(path, "/"+prefix) {
+			return true
+		}
+	}
+
+	return false
+}
+
 // Vars holds the values substituted into {{PLACEHOLDER}}s.
 type Vars map[string]string
 
@@ -140,7 +156,7 @@ func DBs() ([]string, error) {
 // New scaffolds a new project: the bootstrap template for lang plus any
 // extra stages, rendered into dir (default: ./<project>). It refuses to
 // write into a non-empty directory unless force is true.
-func New(project, lang, database string, stages []string, dir string, vars Vars, force bool) error {
+func New(project, lang, database string, stages []string, dir string, vars Vars, force bool, toolsDir string) error {
 	if dir == "" {
 		dir = project
 	}
@@ -159,7 +175,7 @@ func New(project, lang, database string, stages []string, dir string, vars Vars,
 	}
 
 	for _, stage := range all {
-		err = copyStage(stage, lang, database, dir, vars, force)
+		err = copyStage(stage, lang, database, dir, vars, force, toolsDir)
 		if err != nil {
 			return err
 		}
@@ -170,12 +186,12 @@ func New(project, lang, database string, stages []string, dir string, vars Vars,
 
 // Apply renders a single stage into an existing project directory. The
 // bootstrap stage is only available through New.
-func Apply(stage, lang, database, dir string, vars Vars, force bool) error {
+func Apply(stage, lang, database, dir string, vars Vars, force bool, toolsDir string) error {
 	if stage == stageBootstrap {
 		return ErrBootstrapViaNew
 	}
 
-	return copyStage(stage, lang, database, dir, vars, force)
+	return copyStage(stage, lang, database, dir, vars, force, toolsDir)
 }
 
 // Render replaces every {{KEY}} in s with vars[KEY]. It returns an error if
@@ -196,12 +212,12 @@ func Render(s string, vars Vars) (string, error) {
 	return out, nil
 }
 
-func copyStage(stage, lang, database, dir string, vars Vars, force bool) error {
+func copyStage(stage, lang, database, dir string, vars Vars, force bool, toolsDir string) error {
 	if stage == stageBootstrap {
 		return copyBootstrap(lang, dir, vars, force)
 	}
 
-	return copyOtherStage(stage, lang, database, dir, vars, force)
+	return copyOtherStage(stage, lang, database, dir, vars, force, toolsDir)
 }
 
 func copyBootstrap(lang, dir string, vars Vars, force bool) error {
@@ -209,7 +225,7 @@ func copyBootstrap(lang, dir string, vars Vars, force bool) error {
 
 	_, commonErr := templatesFS.ReadDir(common)
 	if commonErr == nil {
-		err := copyTree(common, dir, vars, force, nil)
+		err := copyTree(common, dir, vars, force, nil, "")
 		if err != nil {
 			return err
 		}
@@ -222,10 +238,10 @@ func copyBootstrap(lang, dir string, vars Vars, force bool) error {
 		return fmt.Errorf("%w %q for stage %q", ErrUnknownLanguage, lang, stageBootstrap)
 	}
 
-	return copyTree(base, dir, vars, force, nil)
+	return copyTree(base, dir, vars, force, nil, "")
 }
 
-func copyOtherStage(stage, lang, database, dir string, vars Vars, force bool) error {
+func copyOtherStage(stage, lang, database, dir string, vars Vars, force bool, toolsDir string) error {
 	base := templatesRoot + "/" + stage
 
 	_, err := templatesFS.ReadDir(base)
@@ -238,7 +254,7 @@ func copyOtherStage(stage, lang, database, dir string, vars Vars, force bool) er
 		return err
 	}
 
-	err = copyTree(base, dir, vars, force, skip)
+	err = copyTree(base, dir, vars, force, skip, toolsDir)
 	if err != nil {
 		return err
 	}
@@ -267,7 +283,7 @@ func copyOtherStage(stage, lang, database, dir string, vars Vars, force bool) er
 			overlayVars["DBENV"] = strings.ToUpper(overlayName)
 		}
 
-		err = copyTree(overlay, dir, overlayVars, force, nil)
+		err = copyTree(overlay, dir, overlayVars, force, nil, toolsDir)
 		if err != nil {
 			return err
 		}
@@ -302,7 +318,7 @@ func overlayDirs() (map[string]bool, error) {
 	return skip, nil
 }
 
-func copyTree(base, dir string, vars Vars, force bool, skipLangs map[string]bool) error {
+func copyTree(base, dir string, vars Vars, force bool, skipLangs map[string]bool, toolsDir string) error {
 	walk := func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -312,7 +328,7 @@ func copyTree(base, dir string, vars Vars, force bool, skipLangs map[string]bool
 			return fs.SkipDir
 		}
 
-		return copyEntry(base, dir, path, entry, vars, force)
+		return copyEntry(base, dir, path, entry, vars, force, toolsDir)
 	}
 
 	err := fs.WalkDir(templatesFS, base, walk)
@@ -323,7 +339,7 @@ func copyTree(base, dir string, vars Vars, force bool, skipLangs map[string]bool
 	return nil
 }
 
-func copyEntry(base, dir, path string, entry fs.DirEntry, vars Vars, force bool) error {
+func copyEntry(base, dir, path string, entry fs.DirEntry, vars Vars, force bool, toolsDir string) error {
 	rel, err := filepath.Rel(base, path)
 	if err != nil {
 		return fmt.Errorf("tools: resolve %s: %w", path, err)
@@ -341,6 +357,31 @@ func copyEntry(base, dir, path string, entry fs.DirEntry, vars Vars, force bool)
 	name = strings.TrimSuffix(name, ".tmpl")
 
 	target := filepath.Join(dir, filepath.FromSlash(name))
+
+	// Check if we should create a symlink for this file
+	if !entry.IsDir() && shouldSymlink(name, toolsDir) {
+		// Resolve the symlink target
+		linkTarget := filepath.Join(toolsDir, "templates", filepath.Base(base), filepath.FromSlash(rel))
+
+		// Create parent directory if needed
+		err = makeDir(filepath.Dir(target))
+		if err != nil {
+			return err
+		}
+
+		// Remove existing file/dir if force is true
+		if force {
+			os.RemoveAll(target)
+		}
+
+		// Create the symlink
+		err = os.Symlink(linkTarget, target)
+		if err != nil {
+			return fmt.Errorf("tools: symlink %s -> %s: %w", target, linkTarget, err)
+		}
+
+		return nil
+	}
 
 	if entry.IsDir() {
 		return makeDir(target)

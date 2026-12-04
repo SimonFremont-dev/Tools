@@ -11,7 +11,7 @@ import (
 const (
 	aiHooksDir       = ".hooks"
 	aiHooksManifest  = "hooks.json"
-	agentSettingsDir = ".claude"
+	agentSettingsDir = ".vibe"
 	agentSettings    = "settings.json"
 )
 
@@ -19,7 +19,7 @@ const (
 var ErrInvalidHooksManifest = errors.New("tools: invalid hooks manifest")
 
 // SetupAIHooks registers the AI hooks shipped in <dir>/.hooks/hooks.json into
-// the agent's project settings (<dir>/.claude/settings.json), creating the
+// the agent's project settings (<dir>/.vibe/settings.json), creating the
 // settings file when needed and preserving its other keys. It is a no-op when
 // the project has no hooks manifest.
 func SetupAIHooks(dir string) error {

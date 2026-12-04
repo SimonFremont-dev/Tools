@@ -42,7 +42,7 @@ func TestNew(t *testing.T) {
 
 	vars := DefaultVars("demo", "github.com/me/demo", "go", "postgres")
 
-	if err := New("demo", "go", "postgres", []string{"dev"}, dir, vars, false); err != nil {
+	if err := New("demo", "go", "postgres", []string{"dev"}, dir, vars, false, ""); err != nil {
 		t.Fatalf("New() error = %v", err)
 	}
 
@@ -114,12 +114,12 @@ func TestNewNonEmptyDir(t *testing.T) {
 	}
 
 	vars := DefaultVars("demo", "", "go", "postgres")
-	err = New("demo", "go", "postgres", nil, dir, vars, false)
+	err = New("demo", "go", "postgres", nil, dir, vars, false, "")
 	if err == nil {
 		t.Error("New() into a non-empty dir: want an error, got nil")
 	}
 
-	err = New("demo", "go", "postgres", nil, dir, vars, true)
+	err = New("demo", "go", "postgres", nil, dir, vars, true, "")
 
 	if err != nil {
 		t.Errorf("New() with force: error = %v", err)
@@ -131,11 +131,11 @@ func TestApply(t *testing.T) {
 
 	vars := DefaultVars("demo", "", "go", "postgres")
 
-	if err := New("demo", "go", "postgres", nil, dir, vars, false); err != nil {
+	if err := New("demo", "go", "postgres", nil, dir, vars, false, ""); err != nil {
 		t.Fatal(err)
 	}
 
-	if err := Apply("dev", "go", "postgres", dir, vars, false); err != nil {
+	if err := Apply("dev", "go", "postgres", dir, vars, false, ""); err != nil {
 		t.Fatalf("Apply(dev) error = %v", err)
 	}
 
@@ -147,11 +147,11 @@ func TestApply(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := Apply("dev", "go", "postgres", dir, vars, false); err == nil {
+	if err := Apply("dev", "go", "postgres", dir, vars, false, ""); err == nil {
 		t.Error("Apply() over an existing file without force: want an error, got nil")
 	}
 
-	if err := Apply("dev", "go", "postgres", dir, vars, true); err != nil {
+	if err := Apply("dev", "go", "postgres", dir, vars, true, ""); err != nil {
 		t.Errorf("Apply() with force: error = %v", err)
 	}
 
@@ -160,7 +160,7 @@ func TestApply(t *testing.T) {
 		t.Errorf("Apply() with force did not overwrite Makefile: %q, %v", data, err)
 	}
 
-	if err := Apply("bootstrap", "go", "postgres", dir, vars, false); err == nil {
+	if err := Apply("bootstrap", "go", "postgres", dir, vars, false, ""); err == nil {
 		t.Error("Apply(bootstrap): want an error, got nil")
 	}
 }
@@ -177,7 +177,7 @@ func TestNewWithDevAndQualityStages(t *testing.T) {
 
 			vars := DefaultVars("demo", "", lang, "postgres")
 
-			if err := New("demo", lang, "postgres", []string{"dev", "quality", "build", "cicd", "kubernetes", "ai", "docs", "database"}, dir, vars, false); err != nil {
+			if err := New("demo", lang, "postgres", []string{"dev", "quality", "build", "cicd", "kubernetes", "ai", "docs", "database"}, dir, vars, false, ""); err != nil {
 				t.Fatalf("New() error = %v", err)
 			}
 
@@ -283,7 +283,7 @@ func TestCicdWorkflowsRender(t *testing.T) {
 
 	vars := DefaultVars("demo", "github.com/me/demo", "go", "postgres")
 
-	if err := New("demo", "go", "postgres", []string{"cicd"}, dir, vars, false); err != nil {
+	if err := New("demo", "go", "postgres", []string{"cicd"}, dir, vars, false, ""); err != nil {
 		t.Fatal(err)
 	}
 
@@ -320,7 +320,7 @@ func TestDatabaseStageOverlay(t *testing.T) {
 			dir := filepath.Join(t.TempDir(), "demo")
 			vars := DefaultVars("demo", "", "go", db)
 
-			err := New("demo", "go", db, []string{"database"}, dir, vars, false)
+			err := New("demo", "go", db, []string{"database"}, dir, vars, false, "")
 			if err != nil {
 				t.Fatalf("New() error = %v", err)
 			}
@@ -370,7 +370,7 @@ func TestMultipleDatabases(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "demo")
 	vars := DefaultVars("demo", "", "go", "postgres,mysql")
 
-	err := New("demo", "go", "postgres,mysql", []string{"database"}, dir, vars, false)
+	err := New("demo", "go", "postgres,mysql", []string{"database"}, dir, vars, false, "")
 	if err != nil {
 		t.Fatalf("New() error = %v", err)
 	}

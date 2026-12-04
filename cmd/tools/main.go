@@ -57,12 +57,12 @@ func usage() {
 
 Usage:
   tools list
-  tools new <project> --lang go --db postgres[,mysql] [--module PATH] [--dir DIR]
+  tools new <project> --lang go --db postgres[,mysql] [--module PATH] [--dir DIR] [--tools-dir PATH]
            [--stages dev,quality] [--git] [--force]
            --git also points core.hooksPath at githooks/ when the quality stage is applied
-  tools apply <stage> --dir DIR [--lang go] [--db postgres[,mysql]] [--project NAME] [--force]
+  tools apply <stage> --dir DIR [--lang go] [--db postgres[,mysql]] [--project NAME] [--force] [--tools-dir PATH]
 
-new/apply register .hooks/hooks.json into .claude/settings.json when the
+new/apply register .hooks/hooks.json into .vibe/settings.json when the
 project ships an AI hooks manifest
 
 Environment:
@@ -103,6 +103,7 @@ func cmdNew(args []string) error {
 	stages := flagSet.String("stages", "", "comma-separated extra stages (dev,quality,...)")
 	gitInit := flagSet.Bool("git", false, "run git init in the new project and enable its githooks")
 	force := flagSet.Bool("force", false, "overwrite existing files")
+	toolsDir := flagSet.String("tools-dir", "", "path to Tools repo for symlinking hooks, skills, rules")
 
 	positional, err := parseArgs(flagSet, args)
 	if err != nil {
@@ -127,7 +128,7 @@ func cmdNew(args []string) error {
 
 	vars := tools.DefaultVars(project, *module, *lang, *database)
 
-	err = tools.New(project, *lang, *database, extra, target, vars, *force)
+	err = tools.New(project, *lang, *database, extra, target, vars, *force, *toolsDir)
 	if err != nil {
 		return fmt.Errorf("new: %w", err)
 	}
@@ -172,6 +173,7 @@ func cmdApply(args []string) error {
 	lang := flagSet.String("lang", env.Get("TOOLS_LANG", "go"), "language template")
 	database := flagSet.String("db", env.Get("TOOLS_DB", "postgres"), "db overlay(s), comma-separated (postgres,mysql)")
 	project := flagSet.String("project", "", "project name for placeholders (default: base name of --dir)")
+	toolsDir := flagSet.String("tools-dir", "", "path to Tools repo for symlinking hooks, skills, rules")
 	force := flagSet.Bool("force", false, "overwrite existing files")
 
 	positional, err := parseArgs(flagSet, args)
@@ -194,7 +196,7 @@ func cmdApply(args []string) error {
 
 	vars := tools.DefaultVars(*project, *project, *lang, *database)
 
-	err = tools.Apply(positional[0], *lang, *database, *dir, vars, *force)
+	err = tools.Apply(positional[0], *lang, *database, *dir, vars, *force, *toolsDir)
 	if err != nil {
 		return fmt.Errorf("apply %s: %w", positional[0], err)
 	}
