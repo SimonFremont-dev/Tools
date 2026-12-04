@@ -1,6 +1,8 @@
 ---
 name: project-spec
-description: Interactively define or update a project's spec by asking questions (language, framework, tools, CI/CD, deployment), scaffold or update the project with the Tools templates, then alert on any tool that has no conventions in the Tools repo.
+description: Interactively define or update a project's spec by asking questions (language, framework, tools, CI/CD, deployment), scaffold or update the project with the Tools templates, then alert on any tool that has no conventions in the Tools repo. Step 1 of the project flow (orchestrated by the `orchestrate` skill).
+input: user answers (interactive)
+output: docs/spec.md
 ---
 
 # Project spec
@@ -20,12 +22,15 @@ Ask the user, batching related questions together:
 - Deployment target: `none` | `docker-compose` | `kubernetes`?
 - Which stages to (re)apply: `dev`, `quality`, `build`, `cicd`, `kubernetes`, `ai`, `docs`?
 - Which practice skills should this project enforce (the linkable skill set)?
-  Available in `.skills/`: `tdd`, `clean-code`, `clean-architecture` (plus
-  language skills like `go`). Remove the SKILL.md dirs of the ones the project
-  does not follow, and list the chosen ones in `AGENTS.md`.
+  Available in `.skills/`: `tdd`, `clean-code`, `clean-architecture`. Language
+  conventions are not skills: they live as always-on rules in `.rules/`
+  (e.g. `.rules/go-conventions.md` for `go`). Remove the SKILL.md dirs of the
+  skills the project does not follow, and list the chosen ones in `AGENTS.md`.
 
-Record the answers as the project spec (a short markdown summary the user can
-edit later, e.g. `docs/spec.md`).
+Record the answers as the project spec in `docs/spec.md` (a short markdown
+summary the user can edit later) — this file is the input of the `design`
+step. To run the whole project flow (spec → design → plan → implement →
+verify → commit → pr), use the `orchestrate` skill instead of stopping here.
 
 ## 2. Scaffold or update with the Tools templates
 
@@ -44,8 +49,8 @@ real `.env` values, the deploy step in `cd.yml`, the ingress host.
 
 List every tool/technology now present in the project, detected from:
 `go.mod` / `package.json` / `pyproject.toml`, `Dockerfile`, `docker-compose.yml`,
-`.github/workflows/`, `deployments/`, `Makefile` targets, `.skills/`, plus the
-answers from step 1 (frameworks, databases).
+`.github/workflows/`, `deployments/`, `Makefile` targets, `.skills/`, `.hooks/`,
+plus the answers from step 1 (frameworks, databases).
 
 Check each against the Tools repo `templates/` tree:
 `bootstrap/<lang>/`, `<stage>/` (dev, quality, build, cicd, kubernetes, ai, docs)

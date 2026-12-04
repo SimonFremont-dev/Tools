@@ -25,11 +25,16 @@ for the layout rules and placeholders.
   PR/issue templates
 - `kubernetes/` — kustomize base + dev/staging/prod overlays under `deployments/`,
   root `skaffold.yaml`, secrets guidance in `deployments/README.md`
-- `ai/` — `AGENTS.md` + `.skills/` skill set: `project-spec` (interactive spec
-  Q&A, scaffolds via the CLI, alerts on tools without conventions in Tools),
-  practice skills `tdd` / `clean-code` / `clean-architecture` (language- and
-  tool-agnostic, linkable to any project's skill set) + per-language skills
-  (e.g. `go`)
+- `ai/` — `AGENTS.md` + `.skills/` skill set: `orchestrate` drives the project
+  flow step skills (`project-spec` → `design` → `plan` → `implement` → `verify`
+  → `commit` → `pr`), each reading the previous step's markdown under `docs/`
+  and writing its own (spec → design → plan → implementation → verification →
+  commits → pr); plus practice skills `tdd` / `clean-code` / `clean-architecture`
+  (language- and tool-agnostic, linkable to any project's skill set) + `.hooks/`
+  with the AI agent hooks (`hooks.json` + `notify.sh` + `sounds/`, e.g. a ding
+  when the agent waits for input) + `.rules/` with the enforced quality gates
+  (pre-commit, pre-push, CI gates, db-lint) and per-language rules (always-on
+  language conventions, e.g. `go/.rules/go-conventions.md` for `go`)
 - `docs/` — `docs/` index + `spec.md` (project spec), ADR template, runbook,
   `git-workflow.md` (conventional commits + branches), and a generated-project `CONTRIBUTING.md`
 - `database/` — Atlas schema management: `migrations/` + README, per-engine
