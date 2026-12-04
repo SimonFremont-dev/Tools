@@ -8,26 +8,25 @@ description: Clean architecture — the dependency rule, layers (domain, use cas
 ## The dependency rule
 
 **Source code dependencies point inward, never outward.** Inner layers know
-nothing about outer layers. In Go this is enforced structurally: domain code
-must not import `api/`, storage drivers, or frameworks.
+nothing about outer layers; language-specific package layouts for this live in
+`.rules/` (e.g. `.rules/go-conventions.md` for Go).
 
 ## Layers (inner → outer)
 
 1. **Domain / entities** — business rules and types that change for business
-   reasons only. No framework, no I/O. (Go: `internal/domain/...`)
+   reasons only. No framework, no I/O.
 2. **Use cases / application** — orchestrate entities to fulfill a business
-   operation. Define the ports (interfaces) it needs. (Go: `internal/app/...`)
+   operation. Define the ports (interfaces) it needs.
 3. **Interface adapters** — controllers/handlers, presenters, gateways that
-   convert between use-case formats and outer-world formats. (Go: `api/`,
-   `internal/storage/`, `internal/...` adapters)
+   convert between use-case formats and outer-world formats.
 4. **Frameworks & drivers** — web framework, database, message queue, external
-   APIs, the `main` wiring. (Go: `cmd/<app>/main.go` does the composition root)
+   APIs, the `main` wiring (composition root).
 
 ## Ports and adapters
 
 - Use cases depend on **interfaces they own** (ports), implemented by
-  adapters in outer layers: `type CarRepository interface { ... }` defined next
-  to the use case, implemented in `internal/storage/`.
+  adapters in outer layers: the interface is defined next to the use case and
+  implemented by a concrete adapter in an outer layer.
 - Inject dependencies via constructors — no globals, no service locators, no
   `init()` side effects. `main.go` wires the concrete implementations.
 

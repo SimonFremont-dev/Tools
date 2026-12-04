@@ -12,7 +12,10 @@ projects quickly.
   language overlays are top-level `<lang>/` dirs of a stage and are merged over it.
 - No template may keep an unresolved `{{PLACEHOLDER}}` — the engine fails on it.
 - Prompts for AI agents live in `prompts/`; AI assets shipped into generated
-  projects live in `templates/ai/` (skills under `.skills/`).
+  projects live in `templates/ai/` (skills under `.skills/`, AI agent hooks
+  under `.hooks/` with their sounds in `.hooks/sounds/`, always-on rules —
+  quality gates and language conventions — under `.rules/` in the base and
+  language overlays).
 - Go templates for generated projects follow the Standard Go Project Layout
   (`cmd/`, `internal/`, ... — never `src/`).
 

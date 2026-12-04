@@ -16,13 +16,22 @@ This project was scaffolded from the Tools library
 
 ## Changing the project setup with an agent
 
+- Hooks live in `.hooks/` — AI agent hooks (`hooks.json`): `notify.sh` plays a
+  ding from `.hooks/sounds/` (e.g. `ding.wav`) on Notification/Stop, i.e. when
+  the agent is waiting for an instruction or an answer to continue.
+  `tools new` / `tools apply` register `hooks.json` into `.claude/settings.json`.
+- Rules live in `.rules/` — always-on conventions and good practices: the
+  enforced quality gates (pre-commit, pre-push, CI gates, db-lint) plus the
+  language conventions for `{{LANG}}` (if present).
 - Skills live in `.skills/` — this project's skill set:
-  - `project-spec` — redefine the spec by answering questions, re-apply stages
-    with the `tools` CLI, alert on tools that have no conventions in the Tools repo
+  - `orchestrate` — run the whole project flow (spec → design → plan →
+    implement → verify → commit → pr), each step reading the previous step's
+    markdown output under `docs/`
+  - step skills: `project-spec`, `design`, `plan`, `implement`, `verify`,
+    `commit`, `pr` (normally driven by `orchestrate`, not called directly)
   - `tdd`, `clean-code`, `clean-architecture` — practice skills (linkable to any
     project; prune the ones this project does not follow)
   - `sql-migrations` (Atlas: migrations/ + atlas.sum, atlas.hcl) and
     `git-conventions` (conventional commits + conventional branch names)
-  - language skill: `{{LANG}}` (if present)
 - Re-apply a stage: `tools apply <stage> --lang {{LANG}} --dir . [--force]`
   (build the CLI from the Tools repo: `go build -o bin/tools ./cmd/tools`).

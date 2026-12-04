@@ -14,7 +14,7 @@ https://www.conventionalcommits.org/en/v1.0.0/
   `ci`, `chore`, `revert`. `!` before the colon = breaking change.
 - Examples: `feat(api): add login endpoint`, `fix: crash on startup`.
 - Imperative mood, lowercase, no trailing period, one logical change per commit.
-- Enforced by the `conventional-pre-commit` pre-commit hook
+- Enforced by the pre-commit hook — see `.rules/pre-commit.md`
   (`.pre-commit-config.yaml`); changelogs/releases are generated from them.
 
 ## Branches — conventional branch names
@@ -23,6 +23,7 @@ https://conventionalbranch.org/
 
 - Format: `<type>/<short-description>` with the same types,
   e.g. `feat/user-login`, `fix/crash-on-startup`, `chore/upgrade-deps`.
-- Enforced by `githooks/pre-push` (install with `make hooks`) and by the
-  `pre-checks` CI gate (`scripts/check-branch-name.sh`); `main`/`master` exempt.
+- Enforced by the pre-push hook — see `.rules/pre-push.md` (`githooks/pre-push`,
+  activated by `tools new --git` or `make hooks`) and by the `pre-checks` CI
+  gate; `main`/`master` exempt.
 - One PR per branch, branched off `main`, rebased before merge.
