@@ -20,6 +20,12 @@ timeout = 30.0
 description = "Run gofmt on Go files after each edit and tell the agent when a file was reformatted."
 
 [[hooks]]
+name = "ding"
+type = "notification"
+command = "sh templates/ai/.hooks/notify.sh"
+description = "Play the ding sound (templates/ai/.hooks/sounds/ding.wav) when Vibe needs you or a turn ends."
+
+[[hooks]]
 name = "session-context"
 type = "session_start"
 command = "python3 .vibe/hooks/session_context.py"
