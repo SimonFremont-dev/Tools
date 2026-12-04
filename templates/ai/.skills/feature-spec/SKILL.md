@@ -1,14 +1,14 @@
 ---
 name: feature-spec
 description: Interactively define a feature specification, referencing the project spec. Creates feature-specific spec files under docs/features/. If git is enabled, creates a new branch for the feature. Step 1 of the feature development flow.
-input: user answers (interactive), docs/project-spec.md (required for context and git settings)
-output: docs/features/<feature-name>-spec.md, git branch (if git enabled)
+input: user answers (interactive), docs/01-project-spec.md (required for context and git settings)
+output: docs/features/<feature>/01-spec.md, git branch (if git enabled)
 ---
 
 # Feature Specification
 
 This skill creates a feature specification that references the global project
-specification. The project spec (`docs/project-spec.md`) provides the global
+specification. The project spec (`docs/01-project-spec.md`) provides the global
 context (language, database, conventions) and **git settings** that determine
 if this feature should create a git branch.
 
@@ -16,20 +16,20 @@ if this feature should create a git branch.
 
 - When adding a new feature to an existing project
 - When updating an existing feature
-- When the project already has a `docs/project-spec.md` from the project setup
+- When the project already has a `docs/01-project-spec.md` from the project setup
 - **Must be run from the project root directory** (for git operations)
 
 ## Workflow
 
 ### 1. Verify project spec exists
 
-Check if `docs/project-spec.md` exists in the current directory. If it doesn't:
+Check if `docs/01-project-spec.md` exists in the current directory. If it doesn't:
 - Error: Cannot create feature spec without project spec
 - Prompt user to run `project-spec` first
 
 ### 2. Read project spec for context
 
-Parse `docs/project-spec.md` to extract:
+Parse `docs/01-project-spec.md` to extract:
 - Project name
 - Language
 - Database
@@ -44,7 +44,7 @@ Ask the user about the feature, batching related questions:
 
 - **Feature name**: Short identifier (e.g., `user-authentication`, `payment-processing`)
   - This will be used for:
-    - The spec file name: `docs/features/<feature-name>-spec.md`
+    - The spec file name: `docs/features/<feature>/01-spec.md`
     - The git branch name (if git enabled): `feat/<feature-name>`
 - **Feature type**: `feature`, `bugfix`, `refactor`, `docs`, `chore` (for branch naming)
 - **Feature description**: What this feature does and why it's needed
@@ -82,9 +82,14 @@ Ask the user about the feature, batching related questions:
 - Skip branch creation
 - All work happens on the current branch
 
-### 5. Write the feature spec
+### 5. Create feature folder and write the spec
 
-Create `docs/features/<feature-name>-spec.md` with a structured format:
+Create the feature directory if it doesn't exist:
+```bash
+mkdir -p docs/features/<feature>
+```
+
+Then create `docs/features/<feature>/01-spec.md` with a structured format:
 
 ```markdown
 # Feature: <feature-name>
@@ -153,7 +158,7 @@ Create `docs/features/<feature-name>-spec.md` with a structured format:
 
 The feature spec should explicitly reference the project spec for global context:
 ```markdown
-See [docs/project-spec.md](project-spec.md) for global project conventions,
+See [docs/01-project-spec.md](project-spec.md) for global project conventions,
 language rules, and quality gates that apply to this feature.
 ```
 
@@ -220,5 +225,5 @@ Use the flat structure by default for simplicity.
 - **project-spec**: Global, one per project, contains language, database, framework, conventions, git settings
 - **feature-spec**: Feature-specific, many per project, contains feature requirements and context
 
-The feature-spec skill **requires** `docs/project-spec.md` to exist and uses it
+The feature-spec skill **requires** `docs/01-project-spec.md` to exist and uses it
 for global context, git settings, and conventions.

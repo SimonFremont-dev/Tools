@@ -2,16 +2,57 @@
 name: orchestrate
 description: Orchestrate a whole project or feature from specification to a ready PR by running each step skill in order. Includes automatic project setup and git workflow management. Supports both project-level and feature-level workflows. Debug skill runs automatically after verify if failures are detected.
 input: user requirements (interactive) or existing spec files
-output: docs/pr.md or docs/features/<feature>-pr.md
+output: docs/09-pr.md or docs/features/<feature>/08-pr.md
 ---
 
 # Orchestrate a Project or Feature
 
 Run the step skills in order for either **project setup** or **feature development**.
-Each step reads its input file and writes its output markdown file; the output
-of one step is the input of the next, creating a fully file-driven chain under `docs/`.
+Each step reads its input file(s) and writes its output markdown file; the output
+of one step is the input of the next, creating a fully file-driven chain.
 
 The **debug skill** automatically runs after verify if any failures are detected.
+
+## 📁 File Structure (Numbered by Step)
+
+To make skill outputs clearer, all markdown files are organized with step-numbered prefixes
+and feature files are grouped in their own folders.
+
+### Project-Level Files
+All project-level files are stored directly in `docs/` with numbered prefixes:
+```
+docs/
+├── 01-project-spec.md     # Step 1: project-spec
+├── 02-setup.md            # Step 2: setup-project
+├── 03-design.md           # Step 3: design
+├── tasks/                 # Step 4: plan (NEW: individual task files)
+│   ├── 01-<task>.md
+│   ├── 02-<task>.md
+│   └── ...
+├── 05-implementation.md   # Step 5: implement
+├── 06-verification.md     # Step 6: verify
+├── 07-debug-analysis.md   # Step 7: debug (auto if failures)
+├── 08-commits.md          # Step 8: commit
+└── 09-pr.md               # Step 9: pr
+```
+
+### Feature-Level Files
+Feature files are stored in feature-specific folders under `docs/features/`:
+```
+docs/features/
+└── <feature-name>/
+    ├── 01-spec.md             # Step 1: feature-spec
+    ├── 02-design.md           # Step 2: design
+    ├── tasks/                 # Step 3: plan (NEW: individual task files)
+    │   ├── 01-<task>.md
+    │   ├── 02-<task>.md
+    │   └── ...
+    ├── 04-implementation.md   # Step 4: implement
+    ├── 05-verification.md     # Step 5: verify
+    ├── 06-debug-analysis.md   # Step 6: debug (auto if failures)
+    ├── 07-commits.md          # Step 7: commit
+    └── 08-pr.md               # Step 8: pr
+```
 
 ## 📋 Project-Level Workflow (New Projects)
 
@@ -19,37 +60,37 @@ For creating a new project from scratch:
 
 | # | Step | Skill | Input | Output | Purpose |
 |---|------|-------|-------|--------|---------|
-| 1 | Global project spec | `project-spec` | user answers | `docs/project-spec.md` | Define global context + git settings |
-| 2 | Project setup | `setup-project` | `docs/project-spec.md` | `docs/setup.md` | Scaffold project structure |
-| 3 | Technical design | `design` | `docs/project-spec.md`, `docs/setup.md` | `docs/design.md` | Overall architecture |
-| 4 | Task plan | `plan` | `docs/design.md` | `docs/plan.md` | Implementation tasks |
-| 5 | Implementation (TDD) | `implement` | `docs/plan.md` | `docs/implementation.md` | Write code |
-| 6 | Tests + quality gates | `verify` | `docs/implementation.md` | `docs/verification.md` | Validate everything |
-| 7 | Debug analysis | `debug` | `docs/verification.md` | `docs/debug-analysis.md` | **AUTO: Root cause analysis if failures** |
-| 8 | Conventional commit | `commit` | `docs/verification.md` + `docs/debug-analysis.md` | `docs/commits.md` | Commit to current branch |
-| 9 | Pull request | `pr` | `docs/commits.md` | `docs/pr.md` | Create PR (if git enabled) |
+| 1 | Global project spec | `project-spec` | user answers | `docs/01-project-spec.md` | Define global context + git settings |
+| 2 | Project setup | `setup-project` | `docs/01-project-spec.md` | `docs/02-setup.md` | Scaffold project structure |
+| 3 | Technical design | `design` | `docs/01-project-spec.md`, `docs/02-setup.md` | `docs/03-design.md` | Overall architecture |
+| 4 | Task plan | `plan` | `docs/03-design.md` | `docs/tasks/01-*.md, 02-*.md, ...` | **NEW: Individual task files in tasks/ folder** |
+| 5 | Implementation (TDD) | `implement` | `docs/tasks/` folder OR specific task file | `docs/05-implementation.md` | Write code (accepts folder or specific file) |
+| 6 | Tests + quality gates | `verify` | `docs/05-implementation.md` | `docs/06-verification.md` | Validate everything |
+| 7 | Debug analysis | `debug` | `docs/06-verification.md` | `docs/07-debug-analysis.md` | **AUTO: Root cause analysis if failures** |
+| 8 | Conventional commit | `commit` | `docs/06-verification.md` + `docs/07-debug-analysis.md` | `docs/08-commits.md` | Commit to current branch |
+| 9 | Pull request | `pr` | `docs/08-commits.md` | `docs/09-pr.md` | Create PR (if git enabled) |
 
-**Git behavior**: If `Git Enabled = yes` in project-spec, `setup-project` initializes
+**Git behavior**: If `Git Enabled = yes` in 01-project-spec, `setup-project` initializes
 git. All commits go to the current branch (usually main for project setup).
 
-**Debug behavior**: Step 7 (debug) runs automatically if `docs/verification.md` contains
+**Debug behavior**: Step 7 (debug) runs automatically if `docs/06-verification.md` contains
 any failures (FAIL patterns). If verification passes, debug is skipped.
 
 ## 🎯 Feature-Level Workflow (Existing Projects with Git)
 
-For adding features to an existing project (where `docs/project-spec.md` exists
+For adding features to an existing project (where `docs/01-project-spec.md` exists
 and `Git Enabled = yes`):
 
 | # | Step | Skill | Input | Output | Purpose |
 |---|------|-------|-------|--------|---------|
-| 1 | Feature spec | `feature-spec` | user answers, `docs/project-spec.md` | `docs/features/<feature>-spec.md` + **git branch** | Define feature + create branch |
-| 2 | Technical design | `design` | `docs/project-spec.md`, `docs/features/<feature>-spec.md` | `docs/features/<feature>-design.md` | Feature architecture |
-| 3 | Task plan | `plan` | `docs/features/<feature>-design.md` | `docs/features/<feature>-plan.md` | Feature tasks |
-| 4 | Implementation (TDD) | `implement` | `docs/features/<feature>-plan.md` | `docs/features/<feature>-implementation.md` | Write feature code |
-| 5 | Tests + quality gates | `verify` | `docs/features/<feature>-implementation.md` | `docs/features/<feature>-verification.md` | Validate feature |
-| 6 | Debug analysis | `debug` | `docs/features/<feature>-verification.md` | `docs/features/<feature>-debug-analysis.md` | **AUTO: Root cause analysis if failures** |
-| 7 | Conventional commit | `commit` | `docs/features/<feature>-verification.md` + debug output | append to `docs/commits.md` | Commit to feature branch |
-| 8 | Pull request | `pr` | `docs/commits.md` | `docs/features/<feature>-pr.md` | Create PR from feature branch to main |
+| 1 | Feature spec | `feature-spec` | user answers, `docs/01-project-spec.md` | `docs/features/<feature>/01-spec.md` + **git branch** | Define feature + create branch |
+| 2 | Technical design | `design` | `docs/01-project-spec.md`, `docs/features/<feature>/01-spec.md` | `docs/features/<feature>/02-design.md` | Feature architecture |
+| 3 | Task plan | `plan` | `docs/features/<feature>/02-design.md` | `docs/features/<feature>/tasks/01-*.md, ...` | **NEW: Individual task files** |
+| 4 | Implementation (TDD) | `implement` | `docs/features/<feature>/tasks/` OR specific task file | `docs/features/<feature>/04-implementation.md` | Write feature code |
+| 5 | Tests + quality gates | `verify` | `docs/features/<feature>/04-implementation.md` | `docs/features/<feature>/05-verification.md` | Validate feature |
+| 6 | Debug analysis | `debug` | `docs/features/<feature>/05-verification.md` | `docs/features/<feature>/06-debug-analysis.md` | **AUTO: Root cause analysis if failures** |
+| 7 | Conventional commit | `commit` | `docs/features/<feature>/05-verification.md` + debug output | `docs/features/<feature>/07-commits.md` | Commit to feature branch |
+| 8 | Pull request | `pr` | `docs/features/<feature>/07-commits.md` | `docs/features/<feature>/08-pr.md` | Create PR from feature branch to main |
 
 **Git behavior**: 
 - Step 1 creates a new branch: `feat/<feature-name>` (or `fix/`, `refactor/`, etc.)
@@ -57,14 +98,14 @@ and `Git Enabled = yes`):
 - Step 8 pushes the branch and creates a PR to main
 - **All PRs must be reviewed and approved before merging**
 
-**Debug behavior**: Step 6 (debug) runs automatically if `docs/features/<feature>-verification.md`
+**Debug behavior**: Step 6 (debug) runs automatically if `docs/features/<feature>/05-verification.md`
 contains any failures. If verification passes, debug is skipped.
 
 ## ⚙️ Git Workflow Details
 
 ### Project Setup with Git
 
-When `Git Enabled = yes` in `docs/project-spec.md`:
+When `Git Enabled = yes` in `docs/01-project-spec.md`:
 
 1. **`setup-project`** runs: `tools new ... --git`
 2. Git repository is initialized
@@ -77,26 +118,26 @@ When `Git Enabled = yes` in `docs/project-spec.md`:
 When starting a new feature with `Git Enabled = yes`:
 
 1. **`feature-spec`** runs and:
-   - Reads `docs/project-spec.md` to check git settings
+   - Reads `docs/01-project-spec.md` to check git settings
    - Asks for feature name and type
    - **Creates new branch**: `feat/<feature-name>` (or `fix/`, `refactor/`, etc.)
    - **Switches to that branch**
    - Saves previous branch to `.vibe/feature-branches/<feature-name>.branch`
-   - Writes `docs/features/<feature-name>-spec.md`
+   - Writes `docs/features/<feature>/01-spec.md`
 
 2. **All subsequent steps** (design, plan, implement, verify, debug) work on this feature branch
 
 3. **`commit`** runs and:
    - Commits changes to the **current branch** (feature branch)
-   - Appends to `docs/commits.md`
+   - Appends to `docs/features/<feature>/07-commits.md`
    - Does NOT push (pushing happens in PR step)
 
 4. **`pr`** runs and:
-   - Reads `docs/project-spec.md` for main branch name
+   - Reads `docs/01-project-spec.md` for main branch name
    - **Pushes feature branch** to origin: `git push --set-upstream origin <branch>`
    - **Creates PR** from feature branch to main: `gh pr create --base main --head <branch>`
    - Creates PR as **draft** by default
-   - Writes PR info to `docs/features/<feature>-pr.md`
+   - Writes PR info to `docs/features/<feature>/08-pr.md`
    - Provides PR URL to user
 
 5. **After PR merge**:
@@ -105,7 +146,7 @@ When starting a new feature with `Git Enabled = yes`:
 
 ### Without Git
 
-When `Git Enabled = no` in `docs/project-spec.md`:
+When `Git Enabled = no` in `docs/01-project-spec.md`:
 
 - `setup-project` runs without `--git` flag
 - `feature-spec` does NOT create branches
@@ -121,7 +162,7 @@ When `Git Enabled = no` in `docs/project-spec.md`:
   `implement` step, across independent tasks (see below).
 - If the user already has a spec file (project or feature), start from that
   step instead of step 1.
-- **Project spec is always available**: `docs/project-spec.md` provides global
+- **Project spec is always available**: `docs/01-project-spec.md` provides global
   context and git settings that all steps reference.
 - Practice skills (`tdd`, `clean-code`, `clean-architecture`, `git-conventions`), 
   tool skills (`sql-migrations`), and the always-on `.rules/` / `.hooks/` are applied
@@ -134,7 +175,7 @@ When `Git Enabled = no` in `docs/project-spec.md`:
 
 ## 🎪 Running independent tasks concurrently (multiplexer set)
 
-`docs/plan.md` (or feature plan files) mark each in-scope task as `parallel`
+Task files in `docs/tasks/` or `docs/features/<feature>/tasks/` mark each in-scope task as `parallel`
 (with the tasks it may run alongside) or `sequential`. Run each batch of
 parallel tasks concurrently in a terminal multiplexer session set —
 **default: `tmux`** (set `MUX=zellij` or `MUX=screen` to switch).
@@ -152,7 +193,7 @@ parallel tasks concurrently in a terminal multiplexer session set —
   to the next batch. Kill the session when done (`tmux kill-session -t <project>`)
   or reuse it for the next batch.
 - Never run tasks concurrently when they touch the same files or when one
-  task's output is another's input — those stay `sequential` in the plan.
+  task's output is another's input — those stay `sequential` in the task file.
 
 ## 📌 Quick Reference
 
@@ -161,9 +202,11 @@ parallel tasks concurrently in a terminal multiplexer session set —
 Use orchestrate -> project-spec -> setup-project -> design -> plan -> 
 implement -> verify -> debug (auto if failures) -> commit -> pr
 ```
-Creates `docs/project-spec.md` with git settings.
-If git enabled, initializes git repository.
-**Debug runs automatically if verify fails.**
+- `plan` creates `docs/tasks/` folder with individual task files
+- `implement` accepts `docs/tasks/` folder or a specific task file
+- Creates `docs/01-project-spec.md` with git settings.
+- If git enabled, initializes git repository.
+- **Debug runs automatically if verify fails.**
 
 ### For a new feature (git enabled):
 ```
@@ -171,6 +214,8 @@ Use orchestrate -> feature-spec -> design -> plan -> implement -> verify ->
 debug (auto if failures) -> commit -> pr
 ```
 - `feature-spec` creates branch `feat/<feature-name>`
+- `plan` creates `docs/features/<feature>/tasks/` folder with individual task files
+- `implement` accepts `docs/features/<feature>/tasks/` folder or a specific task file
 - All work happens on this branch
 - `pr` creates PR from feature branch to main
 - **PR must be reviewed before merging**
@@ -181,30 +226,33 @@ debug (auto if failures) -> commit -> pr
 Use orchestrate -> feature-spec -> design -> plan -> implement -> verify -> 
 debug (auto if failures) -> commit
 ```
-All work happens on current branch, no PR created.
-**Debug runs automatically if verify fails.**
+- `plan` creates `docs/features/<feature>/tasks/` folder with individual task files
+- `implement` accepts `docs/features/<feature>/tasks/` folder or a specific task file
+- All work happens on current branch, no PR created.
+- **Debug runs automatically if verify fails.**
 
 ## 🔒 Key Files and Directories
 
 ### Global (one per project):
-- `docs/project-spec.md` - Global project specification + git settings
-- `docs/setup.md` - Project structure info
-- `docs/design.md` - Overall project architecture
-- `docs/plan.md` - Initial project tasks
-- `docs/implementation.md`
-- `docs/verification.md`
-- `docs/debug-analysis.md` - **Root cause analysis (auto-generated if failures)**
-- `docs/commits.md` - All commits (project + features)
-- `docs/pr.md` - Main project PRs
+- `docs/01-project-spec.md` - Global project specification + git settings
+- `docs/02-setup.md` - Project structure info
+- `docs/03-design.md` - Overall project architecture
+- `docs/tasks/` - **NEW: Individual task files (01-*.md, 02-*.md, ...)**
+- `docs/05-implementation.md`
+- `docs/06-verification.md`
+- `docs/07-debug-analysis.md` - **Root cause analysis (auto-generated if failures)**
+- `docs/08-commits.md` - All commits (project + features)
+- `docs/09-pr.md` - Main project PRs
 
 ### Per Feature:
-- `docs/features/<feature>-spec.md` - Feature specification
-- `docs/features/<feature>-design.md` - Feature architecture
-- `docs/features/<feature>-plan.md` - Feature tasks
-- `docs/features/<feature>-implementation.md`
-- `docs/features/<feature>-verification.md`
-- `docs/features/<feature>-debug-analysis.md` - **Root cause analysis (auto-generated if failures)**
-- `docs/features/<feature>-pr.md` - Feature PR info
+- `docs/features/<feature>/01-spec.md` - Feature specification
+- `docs/features/<feature>/02-design.md` - Feature architecture
+- `docs/features/<feature>/tasks/` - **NEW: Individual task files (01-*.md, 02-*.md, ...)**
+- `docs/features/<feature>/04-implementation.md`
+- `docs/features/<feature>/05-verification.md`
+- `docs/features/<feature>/06-debug-analysis.md` - **Root cause analysis (auto-generated if failures)**
+- `docs/features/<feature>/07-commits.md` - Feature commits
+- `docs/features/<feature>/08-pr.md` - Feature PR info
 
 ### Git Tracking:
 - `.vibe/feature-branches/<feature>.branch` - Stores previous branch for each feature
@@ -219,3 +267,4 @@ When `Git Enabled = yes`:
 - ✅ **Multiple features can be developed in parallel**
 - ✅ **All PRs must be reviewed and approved before merging**
 - ✅ **Debug analysis is automatically generated when verification fails**
+- ✅ **Tasks are now stored as individual files in tasks/ folders**

@@ -1,8 +1,8 @@
 ---
 name: commit
 description: Commit the verified changes with a conventional commit message to the current branch (feature branch if git enabled). Step 6 of the project/feature flow (orchestrated by the orchestrate skill).
-input: docs/verification.md or docs/features/<feature>-verification.md
-output: docs/commits.md
+input: docs/06-verification.md or docs/features/<feature>-verification.md
+output: docs/08-commits.md
 ---
 
 # Commit
@@ -21,7 +21,7 @@ Commit changes to the **current git branch**. This skill works for both:
 
 ### 1. Check verification status
 
-Read the input `docs/verification.md` (or feature verification file).
+Read the input `docs/06-verification.md` (or feature verification file).
 **Refuse to commit unless it ends with "all gates green: yes".**
 
 ### 2. Determine current branch
@@ -91,7 +91,7 @@ git commit -m "<conventional commit message>"
 
 ### 6. Append to commits log
 
-Append an entry to `docs/commits.md` (create it if missing):
+Append an entry to `docs/08-commits.md` (create it if missing):
 ```markdown
 - <sha> <type>(<scope>): <description> — verified: all gates green
 ```
@@ -114,7 +114,7 @@ Where `<sha>` is the full commit hash from `git rev-parse HEAD`.
 In the orchestrate flow, this step:
 - Reads verification.md (or feature verification)
 - Commits to the current branch
-- Appends to docs/commits.md
+- Appends to docs/08-commits.md
 - Next step: pr (which will push the branch and create PR if on a feature branch)
 
 ### 9. Conventional commit validation

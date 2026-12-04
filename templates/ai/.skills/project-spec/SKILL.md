@@ -1,8 +1,8 @@
 ---
 name: project-spec
-description: Interactively define the global project specification including git settings. Creates docs/project-spec.md which serves as context for all feature specifications. Step 1 of the project setup flow (before setup-project).
+description: Interactively define the global project specification including git settings. Creates docs/01-project-spec.md which serves as context for all feature specifications. Step 1 of the project setup flow (before setup-project).
 input: user answers (interactive)
-output: docs/project-spec.md
+output: docs/01-project-spec.md
 ---
 
 # Project Specification
@@ -41,10 +41,10 @@ Ask the user, batching related questions together:
 - **Git enabled**: `yes` or `no` - If yes, the project will use git for version control,
   and features will create branches and PRs automatically.
 
-Record the answers as the **global project spec** in `docs/project-spec.md` (a
+Record the answers as the **global project spec** in `docs/01-project-spec.md` (a
 structured markdown summary that can be referenced by all features).
 
-### 2. Format for docs/project-spec.md
+### 2. Format for docs/01-project-spec.md
 
 Write the spec in a structured format that other skills can parse:
 
@@ -94,7 +94,7 @@ Any additional context or constraints that apply to all features.
 
 ### 3. This file is the single source of truth
 
-The `docs/project-spec.md` file:
+The `docs/01-project-spec.md` file:
 - Is created **once** per project
 - Is **read-only** for most operations (only updated when project-wide changes occur)
 - Serves as **context** for all feature specifications
@@ -103,12 +103,12 @@ The `docs/project-spec.md` file:
 
 ### 4. Pass to setup-project
 
-After writing `docs/project-spec.md`, the next step is `setup-project`, which will:
+After writing `docs/01-project-spec.md`, the next step is `setup-project`, which will:
 - Parse the project spec file to extract project parameters
 - If `Git Enabled = yes`, pass `--git` flag to `tools new` to initialize git
 - Ask for any missing information
 - Execute `tools new` or `tools apply` automatically
-- Write `docs/setup.md` with the results
+- Write `docs/02-setup.md` with the results
 
 Do not manually run `tools new` or `tools apply` — the `setup-project` skill
 handles this automatically.
@@ -117,7 +117,7 @@ handles this automatically.
 
 Once the project is set up and git is enabled:
 
-1. **feature-spec** checks `docs/project-spec.md` for git settings
+1. **feature-spec** checks `docs/01-project-spec.md` for git settings
 2. If `Git Enabled = yes`, feature-spec:
    - Creates a new branch: `feat/<feature-name>` (or `fix/<feature-name>` for bug fixes)
    - Switches to that branch

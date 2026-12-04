@@ -1,8 +1,8 @@
 ---
 name: pr
 description: Create a pull request from the current branch to the main branch (or specified target). Step 7 of the project/feature flow (orchestrated by the orchestrate skill).
-input: docs/commits.md or docs/features/<feature>-commits.md
-output: docs/pr.md or docs/features/<feature>-pr.md
+input: docs/08-commits.md or docs/features/<feature>-commits.md
+output: docs/09-pr.md or docs/features/<feature>/08-pr.md
 ---
 
 # Pull Request
@@ -20,7 +20,7 @@ This skill works for both project-level and feature-level PRs.
 
 ### 1. Check prerequisites
 
-- Verify that `docs/commits.md` exists and contains at least one commit
+- Verify that `docs/08-commits.md` exists and contains at least one commit
 - Verify that git is initialized in the repository
 - Check current branch: `git branch --show-current`
 
@@ -36,7 +36,7 @@ This skill works for both project-level and feature-level PRs.
 
 ### 3. Check project spec for git settings
 
-Read `docs/project-spec.md` to get:
+Read `docs/01-project-spec.md` to get:
 - **Main Branch**: The target branch for PRs (default: main)
 - **Git Enabled**: Confirm git workflow is active
 
@@ -67,7 +67,7 @@ gh pr create --title "<title>" --body "<body>" --base <main-branch> --head <curr
 
 **PR Body**: Include:
 - Summary of what the PR does
-- List of commits from `docs/commits.md`
+- List of commits from `docs/08-commits.md`
 - Verification results (gates table)
 - Any specific notes for reviewers
 - References to related issues or tickets
@@ -77,8 +77,8 @@ gh pr create --title "<title>" --body "<body>" --base <main-branch> --head <curr
 ### 6. Write PR documentation
 
 Create a PR documentation file:
-- For project-level: `docs/pr.md`
-- For feature-level: `docs/features/<feature>-pr.md`
+- For project-level: `docs/09-pr.md`
+- For feature-level: `docs/features/<feature>/08-pr.md`
 
 Content:
 ```markdown
@@ -92,7 +92,7 @@ Content:
 - To: <main-branch>
 
 ## Commits
-<List of commits from docs/commits.md>
+<List of commits from docs/08-commits.md>
 
 ## Changes
 <Summary of changes>
@@ -113,7 +113,7 @@ Content:
 **Scenario 1: On feature branch with git enabled**
 - Push feature branch to origin
 - Create PR from feature branch to main
-- Write PR info to `docs/features/<feature>-pr.md`
+- Write PR info to `docs/features/<feature>/08-pr.md`
 
 **Scenario 2: On main branch**
 - Warn: "You're on main branch. Direct commits to main are not recommended."

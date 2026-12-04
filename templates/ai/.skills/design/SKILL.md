@@ -1,8 +1,8 @@
 ---
 name: design
 description: Turn the project spec into a technical design — architecture, data model, API surface, ADRs. Step 3 of the project flow (after setup-project) or step 2 of feature flow (after feature-spec). Orchestrated by the orchestrate skill.
-input: docs/project-spec.md (required for context), docs/setup.md or docs/features/<feature>-spec.md (one required)
-output: docs/design.md or docs/features/<feature>-design.md
+input: docs/01-project-spec.md (required for context), docs/02-setup.md or docs/features/<feature>/01-spec.md (one required)
+output: docs/03-design.md or docs/features/<feature>/02-design.md
 ---
 
 # Design
@@ -10,10 +10,10 @@ output: docs/design.md or docs/features/<feature>-design.md
 This skill creates a technical design based on specification files. It can operate
 in two modes:
 
-1. **Project-level design**: Reads `docs/project-spec.md` and `docs/setup.md`
-2. **Feature-level design**: Reads `docs/project-spec.md` and `docs/features/<feature>-spec.md`
+1. **Project-level design**: Reads `docs/01-project-spec.md` and `docs/02-setup.md`
+2. **Feature-level design**: Reads `docs/01-project-spec.md` and `docs/features/<feature>/01-spec.md`
 
-The `docs/project-spec.md` file provides the **global context** (language, database,
+The `docs/01-project-spec.md` file provides the **global context** (language, database,
 framework, conventions) that applies to all designs.
 
 ## When to use
@@ -24,24 +24,24 @@ framework, conventions) that applies to all designs.
 
 ## Project-Level Design Mode
 
-When `docs/setup.md` exists but no feature spec exists:
-- Read `docs/project-spec.md` for global context
-- Read `docs/setup.md` for project structure information
-- Write `docs/design.md` with the overall project architecture
+When `docs/02-setup.md` exists but no feature spec exists:
+- Read `docs/01-project-spec.md` for global context
+- Read `docs/02-setup.md` for project structure information
+- Write `docs/03-design.md` with the overall project architecture
 
 ## Feature-Level Design Mode
 
-When `docs/features/<feature>-spec.md` exists:
-- Read `docs/project-spec.md` for global context (language, database, conventions)
-- Read `docs/features/<feature>-spec.md` for feature-specific requirements
-- Write `docs/features/<feature>-design.md` with the feature's technical design
+When `docs/features/<feature>/01-spec.md` exists:
+- Read `docs/01-project-spec.md` for global context (language, database, conventions)
+- Read `docs/features/<feature>/01-spec.md` for feature-specific requirements
+- Write `docs/features/<feature>/02-design.md` with the feature's technical design
 
 ## What goes in the design file
 
 - **Architecture**: layers and module/package layout following the
   `clean-architecture` skill and the language rules in `.rules/`; record
   significant decisions as ADRs in `docs/adr/`. Consider the project structure
-  that was set up in `docs/setup.md` (for project-level) or the feature
+  that was set up in `docs/02-setup.md` (for project-level) or the feature
   requirements from the feature spec (for feature-level).
 - **Data model**: entities and their relations; if a database is involved,
   the initial schema and the migration plan (see `sql-migrations` skill:
@@ -65,6 +65,6 @@ Always reference the global project specification for:
 
 Example reference in design files:
 ```markdown
-This design follows the conventions established in [docs/project-spec.md](project-spec.md),
+This design follows the conventions established in [docs/01-project-spec.md](project-spec.md),
 including the clean architecture layers and testing strategy.
 ```
