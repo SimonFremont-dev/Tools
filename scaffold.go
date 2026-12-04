@@ -392,6 +392,14 @@ func copyEntry(base, dir, path string, entry fs.DirEntry, vars Vars, force bool,
 		return err
 	}
 
+	// Remove existing file if force is true to ensure correct permissions are applied
+	// (os.WriteFile preserves existing file permissions on some systems)
+	if force {
+		if err := os.Remove(target); err != nil && !os.IsNotExist(err) {
+			return fmt.Errorf("tools: remove existing file %s: %w", target, err)
+		}
+	}
+
 	content, err := renderTemplate(path, vars)
 	if err != nil {
 		return err
