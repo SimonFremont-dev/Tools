@@ -1,6 +1,6 @@
 ---
 name: project-spec
-description: Interactively define or update a project's spec by asking questions (language, framework, tools, CI/CD, deployment), scaffold or update the project with the Tools templates, then alert on any tool that has no conventions in the Tools repo. Step 1 of the project flow (orchestrated by the `orchestrate` skill).
+description: Interactively define or update a project's spec by asking questions (language, framework, tools, CI/CD, deployment), then pass to setup-project to scaffold the project. Step 1 of the project flow (orchestrated by the orchestrate skill).
 input: user answers (interactive)
 output: docs/spec.md
 ---
@@ -28,24 +28,58 @@ Ask the user, batching related questions together:
   skills the project does not follow, and list the chosen ones in `AGENTS.md`.
 
 Record the answers as the project spec in `docs/spec.md` (a short markdown
-summary the user can edit later) — this file is the input of the `design`
-step. To run the whole project flow (spec → design → plan → implement →
-verify → commit → pr), use the `orchestrate` skill instead of stopping here.
+summary the user can edit later) — this file is the input of the `setup-project`
+step, which will automatically scaffold the project using the Tools CLI.
 
-## 2. Scaffold or update with the Tools templates
+To run the whole project flow (spec -> setup -> design -> plan -> implement ->
+verify -> commit -> pr), use the `orchestrate` skill instead of stopping here.
 
-Tools repo: https://github.com/SimonFremont-dev/Tools (or the local checkout).
-Build the CLI once: `go build -o bin/tools ./cmd/tools` inside the Tools repo.
+## 2. Format for docs/spec.md
 
-- New project:
-  `bin/tools new <name> --lang <lang> --db <db> --module <module> --stages <comma-separated stages> --git`
-- Existing project:
-  `bin/tools apply <stage> --lang <lang> --db <db> --dir . [--force]`
+Write the spec in a structured format that `setup-project` can parse:
 
-Then fill in what templates cannot know: framework wiring, business code,
-real `.env` values, the deploy step in `cd.yml`, the ingress host.
+```markdown
+# Project Specification
 
-## 3. Audit conventions coverage — ALERT on gaps
+## Overview
+Brief description of the project purpose.
+
+## Technical Details
+
+- **Project name**: `myapp`
+- **Module/Import Path**: `github.com/me/myapp`
+- **Language**: `go`
+- **Framework**: `gorilla/mux, zap`
+- **Database(s)**: `postgres,mysql`
+- **Other Dependencies**: `redis`
+- **CI/CD Provider**: `github-actions`
+- **Deployment Target**: `kubernetes`
+
+## Project Setup
+
+- **Stages to apply**: `dev,quality,build,cicd,kubernetes,ai,docs,database`
+- **Initialize Git**: `yes`
+- **Practice Skills**: `tdd,clean-code,clean-architecture`
+
+## Notes
+Any additional context or constraints.
+```
+
+The `setup-project` skill will parse this file to extract parameters for the
+`tools new` command. Use clear, consistent formatting with bold labels.
+
+## 3. Pass to setup-project
+
+After writing `docs/spec.md`, the next step is `setup-project`, which will:
+- Parse the spec file to extract project parameters
+- Ask for any missing information
+- Execute `tools new` or `tools apply` automatically
+- Write `docs/setup.md` with the results
+
+Do not manually run `tools new` or `tools apply` — the `setup-project` skill
+handles this automatically.
+
+## 4. Audit conventions coverage — ALERT on gaps
 
 List every tool/technology now present in the project, detected from:
 `go.mod` / `package.json` / `pyproject.toml`, `Dockerfile`, `docker-compose.yml`,

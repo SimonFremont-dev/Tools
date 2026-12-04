@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Orchestrate a whole project from functional specification to a ready PR by running each step skill in order, feeding each step's output file as the next step's input.
+description: Orchestrate a whole project from functional specification to a ready PR by running each step skill in order, feeding each step's output file as the next step's input. Includes automatic project setup via the setup-project skill.
 input: user requirements (interactive) or an existing docs/spec.md
 output: docs/pr.md
 ---
@@ -14,12 +14,13 @@ chain is fully driven by files under `docs/`.
 | # | Step | Skill (`.skills/`) | Input | Output |
 |---|------|--------------------|-------|--------|
 | 1 | Functional specification | `project-spec` | user answers (interactive) | `docs/spec.md` |
-| 2 | Technical design | `design` | `docs/spec.md` | `docs/design.md` |
-| 3 | Task plan | `plan` | `docs/design.md` | `docs/plan.md` |
-| 4 | Implementation (TDD) | `implement` | `docs/plan.md` | `docs/implementation.md` |
-| 5 | Tests + quality gates | `verify` | `docs/implementation.md` | `docs/verification.md` |
-| 6 | Conventional commit | `commit` | `docs/verification.md` | `docs/commits.md` |
-| 7 | Pull request | `pr` | `docs/commits.md` | `docs/pr.md` |
+| 2 | Project setup | `setup-project` | `docs/spec.md` | `docs/setup.md` |
+| 3 | Technical design | `design` | `docs/spec.md`, `docs/setup.md` | `docs/design.md` |
+| 4 | Task plan | `plan` | `docs/design.md` | `docs/plan.md` |
+| 5 | Implementation (TDD) | `implement` | `docs/plan.md` | `docs/implementation.md` |
+| 6 | Tests + quality gates | `verify` | `docs/implementation.md` | `docs/verification.md` |
+| 7 | Conventional commit | `commit` | `docs/verification.md` | `docs/commits.md` |
+| 8 | Pull request | `pr` | `docs/commits.md` | `docs/pr.md` |
 
 ## Rules
 
@@ -29,6 +30,8 @@ chain is fully driven by files under `docs/`.
   `implement` step, across independent tasks (see below).
 - If the user already has a `docs/spec.md` (or later file), start from that
   step instead of step 1.
+- **Step 2 (setup-project)** automatically executes `tools new` or `tools apply`
+  to scaffold the project based on `docs/spec.md`. No manual CLI commands needed.
 - Practice skills (`tdd`, `clean-code`, `clean-architecture`), tool skills
   (`sql-migrations`, `git-conventions`) and the always-on `.rules/` /
   `.hooks/` are applied *within* the steps, not as separate pipeline stages.
@@ -57,3 +60,14 @@ or `MUX=screen` to switch).
   (`tmux kill-session -t <project>`) or reuse it for the next batch.
 - Never run tasks concurrently when they touch the same files or when one
   task's output is another's input — those stay `sequential` in the plan.
+
+## Quick Start for New Projects
+
+For a brand new project, the orchestrate skill will:
+1. Ask functional specification questions (project-spec)
+2. Automatically scaffold the project with Tools CLI (setup-project)
+3. Guide through technical design (design)
+4. Continue with planning and implementation
+
+The `setup-project` skill handles all the template rendering and file creation
+that was previously done manually with `tools new` or `tools apply`.
