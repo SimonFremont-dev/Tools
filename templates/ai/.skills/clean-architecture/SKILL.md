@@ -1,41 +1,35 @@
 ---
 name: clean-architecture
-description: Clean architecture — the dependency rule, layers (domain, use cases, adapters, frameworks), ports and adapters, constructor injection. Language-agnostic.
+description: Apply clean architecture rules to the codebase. References the always-on rules in .rules/clean-architecture.md.
+user-invocable: false
 ---
 
-# Clean architecture
+# Clean Architecture Skill
 
-## The dependency rule
+This skill ensures that clean architecture rules are applied during the workflow.
 
-**Source code dependencies point inward, never outward.** Inner layers know
-nothing about outer layers; language-specific package layouts for this live in
-`.rules/` (e.g. `.rules/go-conventions.md` for Go).
+## How it works
 
-## Layers (inner → outer)
+The actual rules are defined in `.rules/clean-architecture.md` and are **always-on**.
+This skill simply references those rules and can be used by other skills (like `design`,
+`implement`) to ensure architecture compliance.
 
-1. **Domain / entities** — business rules and types that change for business
-   reasons only. No framework, no I/O.
-2. **Use cases / application** — orchestrate entities to fulfill a business
-   operation. Define the ports (interfaces) it needs.
-3. **Interface adapters** — controllers/handlers, presenters, gateways that
-   convert between use-case formats and outer-world formats.
-4. **Frameworks & drivers** — web framework, database, message queue, external
-   APIs, the `main` wiring (composition root).
+## Rules Location
 
-## Ports and adapters
+All clean architecture rules are in: `.rules/clean-architecture.md`
 
-- Use cases depend on **interfaces they own** (ports), implemented by
-  adapters in outer layers: the interface is defined next to the use case and
-  implemented by a concrete adapter in an outer layer.
-- Inject dependencies via constructors — no globals, no service locators, no
-  `init()` side effects. `main.go` wires the concrete implementations.
+See that file for:
+- The dependency rule
+- Layers (domain, use cases, interface adapters, frameworks)
+- Ports and adapters pattern
+- Dependency injection
+- Practical rules and violations
 
-## Practical rules
+## When this skill is loaded
 
-- Business logic changes rarely; framework/DB changes often — keep them
-  separable so swapping a driver or framework touches only the outer layer.
-- I/O at the edges only: use cases return values/errors, adapters do the
-  HTTP/DB/queue work.
-- Tests: domain and use cases are pure unit tests (TDD skill); adapters get
-  integration tests against real infrastructure (`make docker-up`).
-- See `docs/adr/` for the recorded decisions; add an ADR when you deviate.
+This skill is automatically loaded by:
+- `design` skill (to ensure architecture compliance)
+- `implement` skill (to follow architecture during implementation)
+- `orchestrate` skill (as part of the workflow)
+
+It ensures that all code follows the clean architecture principles defined in the rules.

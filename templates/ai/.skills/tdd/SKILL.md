@@ -1,31 +1,36 @@
 ---
 name: tdd
-description: Test-driven development workflow — red/green/refactor, behavior-focused tests, when and how to run them in this project (make test).
+description: Apply test-driven development workflow. References the always-on rules in .rules/tdd.md.
+user-invocable: false
 ---
 
-# TDD — test-driven development
+# TDD Skill
 
-## The cycle (red → green → refactor)
+This skill ensures that test-driven development workflow is followed during implementation.
 
-1. **Red**: write one small failing test for the next behavior. Run
-   `make test` (or the focused equivalent) and confirm it fails for the right
-   reason.
-2. **Green**: write the minimum code to make it pass. Run again — green.
-3. **Refactor**: improve the code (naming, structure) with tests green.
-   Run again — still green. Never refactor without green tests.
+## How it works
 
-## Rules
+The actual rules are defined in `.rules/tdd.md` and are **always-on**.
+This skill simply references those rules and can be used by the `implement` skill
+to ensure TDD compliance.
 
-- One behavior per test; test names describe the behavior
-  (e.g. `TestCreateCar_RejectsDuplicateNumberplate`).
-- Test behavior, not implementation: no asserting on private internals when a
-  public behavior covers it.
-- Arrange/Act/Assert structure; keep fixtures in `testdata/` where relevant.
-- Unit tests for domain/use-case logic; integration tests against real
-  dependencies only at the edges (storage, HTTP), using the
-  `docker-compose.yml` services (`make docker-up`).
-- Coverage is a signal, not a target: use it to find untested behavior, not to
-  hit a number. The `test` CI gate and the `lint-report` health summary are
-  defined in `.rules/ci-gates.md`.
-- If a test is slow or flaky, fix it or move it — a suite people skip is
-  worse than no suite.
+## Rules Location
+
+All TDD rules are in: `.rules/tdd.md`
+
+See that file for:
+- The TDD cycle (Red → Green → Refactor)
+- Test writing rules (structure, naming, AAA pattern)
+- Test types (unit tests, integration tests)
+- Test quality rules (coverage, performance, maintenance)
+- CI integration
+- Violations to catch in review
+
+## When this skill is loaded
+
+This skill is automatically loaded by:
+- `implement` skill (to ensure TDD workflow during implementation)
+- `verify` skill (to verify tests during verification)
+- `orchestrate` skill (as part of the workflow)
+
+It ensures that all code is developed following the TDD principles defined in the rules.

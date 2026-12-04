@@ -1,29 +1,50 @@
 ---
 name: git-conventions
-description: Git conventions for this project — conventional commits (conventionalcommits.org v1.0.0) and conventional branch names (conventionalbranch.org). Enforced by pre-commit hook, pre-push hook and the pre-checks CI gate.
+description: Apply git conventions for commits and branches. References the always-on rules in .rules/git-conventions.md.
+user-invocable: false
 ---
 
-# Git conventions
+# Git Conventions Skill
 
-## Commits — conventional commits v1.0.0
+This skill ensures that git conventions are followed for commits and branches.
 
-https://www.conventionalcommits.org/en/v1.0.0/
+## How it works
 
-- Format: `<type>[optional scope][!]: <description>`
-- Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`,
-  `ci`, `chore`, `revert`. `!` before the colon = breaking change.
-- Examples: `feat(api): add login endpoint`, `fix: crash on startup`.
-- Imperative mood, lowercase, no trailing period, one logical change per commit.
-- Enforced by the pre-commit hook — see `.rules/pre-commit.md`
-  (`.pre-commit-config.yaml`); changelogs/releases are generated from them.
+The actual conventions are defined in `.rules/git-conventions.md` and are **always-on**.
+They are enforced by:
+- Pre-commit hooks (validates commit messages)
+- Pre-push hooks (validates branch names)
+- CI gates (validates both)
 
-## Branches — conventional branch names
+This skill simply references those rules and can be used by other skills to ensure
+git compliance.
 
-https://conventionalbranch.org/
+## Rules Location
 
-- Format: `<type>/<short-description>` with the same types,
-  e.g. `feat/user-login`, `fix/crash-on-startup`, `chore/upgrade-deps`.
-- Enforced by the pre-push hook — see `.rules/pre-push.md` (`githooks/pre-push`,
-  activated by `tools new --git` or `make hooks`) and by the `pre-checks` CI
-  gate; `main`/`master` exempt.
-- One PR per branch, branched off `main`, rebased before merge.
+All git conventions are in: `.rules/git-conventions.md`
+
+See that file for:
+- Conventional Commits v1.0.0 specification
+- Commit message format, types, and examples
+- Conventional Branch Names
+- Branch format, types, and examples
+- Branch management workflow
+- Pull request requirements
+
+## Enforcement
+
+These conventions are enforced by:
+- `.rules/pre-commit.md` (commit message validation)
+- `.rules/pre-push.md` (branch name validation)
+- `.rules/ci-gates.md` (CI gate definitions)
+- `githooks/` directory (hook implementations)
+
+## When this skill is loaded
+
+This skill is automatically loaded by:
+- `commit` skill (to ensure conventional commit messages)
+- `pr` skill (to ensure conventional branch names and PR format)
+- `feature-spec` skill (to create properly named branches)
+- `orchestrate` skill (as part of the workflow)
+
+It ensures that all git operations follow the conventions defined in the rules.

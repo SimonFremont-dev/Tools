@@ -1,37 +1,35 @@
 ---
 name: clean-code
-description: Clean code practices — naming, function size, error handling, no dead code, comments that explain why not what. Language-agnostic.
+description: Apply clean code practices. References the always-on rules in .rules/clean-code.md.
+user-invocable: false
 ---
 
-# Clean code
+# Clean Code Skill
 
-## Naming
+This skill ensures that clean code practices are applied during the workflow.
 
-- Names reveal intent: `CalculateInvoiceTotal` over `Calc`; `isValid` over
-  `check`. Spend the time here — it is the cheapest documentation.
-- Booleans read as questions (`isReady`, `hasPermission`); collections as
-  plurals (`cars`, `items`); avoid `data`, `info`, `manager`, `util`.
-- Keep names consistent across the codebase (one word per concept).
+## How it works
 
-## Functions and structure
+The actual rules are defined in `.rules/clean-code.md` and are **always-on**.
+This skill simply references those rules and can be used by other skills (like `implement`,
+`verify`) to ensure code quality.
 
-- Small functions that do one thing and one level of abstraction.
-- Early returns instead of deep nesting; guard clauses first.
-- Parameters: few (0–2 ideal, 3 acceptable); no boolean flag parameters —
-  split the function instead.
-- No dead code, no commented-out code; version control remembers.
+## Rules Location
 
-## Errors and comments
+All clean code rules are in: `.rules/clean-code.md`
 
-- Handle errors at the level that can decide what to do; never swallow them
-  (`_ =`). Wrap with context when propagating.
-- Comments explain **why**, not what: business rules, workarounds, non-obvious
-  constraints. If the code says it, don't comment it.
-- Keep the public API small and documented.
+See that file for:
+- Naming conventions (intent-revealing, booleans, collections)
+- Function and structure rules (size, parameters, control flow)
+- Error handling and comments (why not what)
+- Code quality discipline (formatting, refactoring)
+- Violations to catch in review
 
-## Discipline
+## When this skill is loaded
 
-- Run `make fmt` before committing. The enforced quality gates (format, lint,
-  security, tests, build) live in `.rules/` and must stay green.
-- DRY, but not prematurely: duplicate twice, abstract on the third occurrence.
-- Boy-scout rule: leave the code you touch cleaner than you found it.
+This skill is automatically loaded by:
+- `implement` skill (to ensure code quality during implementation)
+- `verify` skill (to check code during verification)
+- `orchestrate` skill (as part of the workflow)
+
+It ensures that all code follows the clean code practices defined in the rules.
