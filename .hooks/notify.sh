@@ -4,7 +4,7 @@
 # Sounds are stored in .hooks/sounds/.
 set -eu
 
-SOUND="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/sounds/totally_spies.wav"
+SOUND="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/sounds/totaly_spies.wav"
 
 if command -v afplay >/dev/null 2>&1; then
   afplay "$SOUND"

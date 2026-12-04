@@ -17,7 +17,7 @@ This project was scaffolded from the Tools library
 ## Changing the project setup with an agent
 
 - Hooks live in `.hooks/` — AI agent hooks (`hooks.json`): `notify.sh` plays a
-  ding from `.hooks/sounds/` (e.g. `ding.wav`) on Notification/Stop, i.e. when
+  ding from `.hooks/sounds/` (e.g. `totaly_spies.wav`) on Notification/Stop, i.e. when
   the agent is waiting for an instruction or an answer to continue.
   `tools new` / `tools apply` register `hooks.json` into `.vibe/settings.json`.
 - Rules live in `.rules/` — always-on conventions and good practices:
