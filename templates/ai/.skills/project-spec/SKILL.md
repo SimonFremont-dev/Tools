@@ -1,6 +1,6 @@
 ---
 name: project-spec
-description: Interactively define the global project specification. Creates docs/project-spec.md which serves as context for all feature specifications. Step 1 of the project setup flow (before setup-project).
+description: Interactively define the global project specification including git settings. Creates docs/project-spec.md which serves as context for all feature specifications. Step 1 of the project setup flow (before setup-project).
 input: user answers (interactive)
 output: docs/project-spec.md
 ---
@@ -38,6 +38,8 @@ Ask the user, batching related questions together:
 - **Which practice skills should this project enforce** (the linkable skill set)?
   Available: `tdd`, `clean-code`, `clean-architecture`. Language conventions are
   not skills: they live as always-on rules in `.rules/` (e.g. `.rules/go-conventions.md`).
+- **Git enabled**: `yes` or `no` - If yes, the project will use git for version control,
+  and features will create branches and PRs automatically.
 
 Record the answers as the **global project spec** in `docs/project-spec.md` (a
 structured markdown summary that can be referenced by all features).
@@ -67,7 +69,16 @@ Brief description of the project purpose and scope.
 
 - **Stages to apply**: `dev,quality,build,cicd,kubernetes,ai,docs,database`
 - **Initialize Git**: `yes`
-- **Practice Skills**: `tdd,clean-code,clean-architecture`
+- **Git Enabled**: `yes`
+- **Main Branch**: `main`
+
+## Git Workflow (if Git Enabled = yes)
+
+- **Branch naming**: conventional commits (e.g., `feat/<feature>`, `fix/<issue>`)
+- **Pull request target**: `main`
+- **Commit message format**: conventional commits
+- **Features create branches**: `yes` - Each feature creates its own branch
+- **PR review required**: `yes` - All PRs must be reviewed before merging
 
 ## Conventions
 
@@ -75,6 +86,7 @@ All features in this project must follow:
 - Language conventions from `.rules/<language>-conventions.md`
 - Practice skills: tdd, clean-code, clean-architecture
 - Quality gates from `.rules/ci-gates.md`
+- Git conventions from `.rules/git-conventions.md` (if Git Enabled = yes)
 
 ## Notes
 Any additional context or constraints that apply to all features.
@@ -87,11 +99,13 @@ The `docs/project-spec.md` file:
 - Is **read-only** for most operations (only updated when project-wide changes occur)
 - Serves as **context** for all feature specifications
 - Is referenced by `setup-project`, `feature-spec`, `design`, and other skills
+- Contains **git settings** that determine if features create branches and PRs
 
 ### 4. Pass to setup-project
 
 After writing `docs/project-spec.md`, the next step is `setup-project`, which will:
 - Parse the project spec file to extract project parameters
+- If `Git Enabled = yes`, pass `--git` flag to `tools new` to initialize git
 - Ask for any missing information
 - Execute `tools new` or `tools apply` automatically
 - Write `docs/setup.md` with the results
@@ -99,12 +113,24 @@ After writing `docs/project-spec.md`, the next step is `setup-project`, which wi
 Do not manually run `tools new` or `tools apply` — the `setup-project` skill
 handles this automatically.
 
-### 5. Feature Development
+### 5. Feature Development with Git
 
-Once the project is set up, use `feature-spec` to create feature-specific specifications:
-- Each feature gets its own spec file under `docs/features/`
-- Feature specs reference `docs/project-spec.md` for global context
-- This allows features to be developed independently while following project conventions
+Once the project is set up and git is enabled:
+
+1. **feature-spec** checks `docs/project-spec.md` for git settings
+2. If `Git Enabled = yes`, feature-spec:
+   - Creates a new branch: `feat/<feature-name>` (or `fix/<feature-name>` for bug fixes)
+   - Switches to that branch
+   - All subsequent commits go to this branch
+3. **commit** skill commits changes to the current (feature) branch
+4. **pr** skill creates a PR from the feature branch to `main`
+5. PR must be **reviewed and approved** before merging
+
+This ensures that:
+- All feature development happens in isolated branches
+- Main branch always remains stable
+- All changes can be reviewed before merging
+- Git history remains clean and organized
 
 To run the whole **project** flow (spec -> setup -> design -> plan -> implement ->
 verify -> commit -> pr), use the `orchestrate` skill.

@@ -1,42 +1,52 @@
 ---
 name: feature-spec
-description: Interactively define a feature specification, referencing the project spec. Creates feature-specific spec files under docs/features/. Step 1 of the feature development flow.
-input: user answers (interactive), docs/project-spec.md (optional, for context)
-output: docs/features/<feature-name>-spec.md
+description: Interactively define a feature specification, referencing the project spec. Creates feature-specific spec files under docs/features/. If git is enabled, creates a new branch for the feature. Step 1 of the feature development flow.
+input: user answers (interactive), docs/project-spec.md (required for context and git settings)
+output: docs/features/<feature-name>-spec.md, git branch (if git enabled)
 ---
 
 # Feature Specification
 
 This skill creates a feature specification that references the global project
 specification. The project spec (`docs/project-spec.md`) provides the global
-context (language, database, conventions), while the feature spec focuses on the
-specific feature requirements.
+context (language, database, conventions) and **git settings** that determine
+if this feature should create a git branch.
 
 ## When to use
 
 - When adding a new feature to an existing project
 - When updating an existing feature
 - When the project already has a `docs/project-spec.md` from the project setup
+- **Must be run from the project root directory** (for git operations)
 
 ## Workflow
 
-### 1. Check for project spec
+### 1. Verify project spec exists
 
-First, check if `docs/project-spec.md` exists. If it does, read it to extract:
+Check if `docs/project-spec.md` exists in the current directory. If it doesn't:
+- Error: Cannot create feature spec without project spec
+- Prompt user to run `project-spec` first
+
+### 2. Read project spec for context
+
+Parse `docs/project-spec.md` to extract:
 - Project name
 - Language
 - Database
 - Framework
-- Conventions (practice skills, clean architecture, etc.)
+- **Git Enabled** (yes/no)
+- **Main Branch** (default: main)
+- Conventions (practice skills, etc.)
 
-If `docs/project-spec.md` doesn't exist, warn the user and ask them to create
-it first using the `project-spec` skill, or provide the project context manually.
-
-### 2. Ask feature-specific questions
+### 3. Ask feature-specific questions
 
 Ask the user about the feature, batching related questions:
 
 - **Feature name**: Short identifier (e.g., `user-authentication`, `payment-processing`)
+  - This will be used for:
+    - The spec file name: `docs/features/<feature-name>-spec.md`
+    - The git branch name (if git enabled): `feat/<feature-name>`
+- **Feature type**: `feature`, `bugfix`, `refactor`, `docs`, `chore` (for branch naming)
 - **Feature description**: What this feature does and why it's needed
 - **User stories**: Who uses this feature and what they can do with it
 - **Acceptance criteria**: What must be true for this feature to be considered complete
@@ -48,7 +58,31 @@ Ask the user about the feature, batching related questions:
 - **Error handling**: How errors should be handled and communicated
 - **Testing strategy**: How this feature will be tested (unit, integration, E2E)
 
-### 3. Write the feature spec
+### 4. Create git branch (if git enabled)
+
+**If `Git Enabled = yes` in project spec:**
+
+1. Check if we're in a git repository: `git rev-parse --is-inside-work-tree`
+2. Check current branch: `git branch --show-current`
+3. **Save current branch** to return to later: `git stash` or remember it
+4. **Determine branch name** based on feature type:
+   - `feature` → `feat/<feature-name>`
+   - `bugfix` → `fix/<feature-name>`
+   - `refactor` → `refactor/<feature-name>`
+   - `docs` → `docs/<feature-name>`
+   - `chore` → `chore/<feature-name>`
+5. **Create and switch to new branch**:
+   ```bash
+   git checkout -b <branch-name>
+   ```
+6. **Write branch info** to a tracking file: `.vibe/feature-branches/<feature-name>.branch`
+   containing the previous branch name for later return
+
+**If `Git Enabled = no`:**
+- Skip branch creation
+- All work happens on the current branch
+
+### 5. Write the feature spec
 
 Create `docs/features/<feature-name>-spec.md` with a structured format:
 
@@ -63,6 +97,8 @@ Create `docs/features/<feature-name>-spec.md` with a structured format:
 - **Language**: <language from project-spec>
 - **Database**: <database from project-spec>
 - **Framework**: <framework from project-spec>
+- **Git Branch**: <branch-name> (if git enabled)
+- **Type**: <feature type>
 
 ## User Stories
 - As a <role>, I want to <action> so that <benefit>
@@ -106,9 +142,14 @@ Create `docs/features/<feature-name>-spec.md` with a structured format:
 - Unit tests: <description>
 - Integration tests: <description>
 - E2E tests: <description>
+
+## Git Information
+- Branch: <branch-name>
+- Base branch: <main branch from project-spec>
+- PR target: <main branch>
 ```
 
-### 4. Reference the project spec
+### 6. Reference the project spec
 
 The feature spec should explicitly reference the project spec for global context:
 ```markdown
@@ -116,41 +157,58 @@ See [docs/project-spec.md](project-spec.md) for global project conventions,
 language rules, and quality gates that apply to this feature.
 ```
 
-### 5. Integration with orchestrate
+### 7. Integration with orchestrate
 
 For feature development, the orchestrate flow becomes:
-1. **feature-spec** → `docs/features/<feature>-spec.md` (this step)
+1. **feature-spec** → `docs/features/<feature>-spec.md` + git branch (if enabled)
 2. **design** → `docs/features/<feature>-design.md` (reads feature spec + project spec)
 3. **plan** → `docs/features/<feature>-plan.md`
 4. **implement** → `docs/features/<feature>-implementation.md`
 5. **verify** → `docs/features/<feature>-verification.md`
-6. **commit** → append to `docs/commits.md`
-7. **pr** → `docs/features/<feature>-pr.md` or append to main PR
+6. **commit** → commits to current branch (feature branch if git enabled)
+7. **pr** → creates PR from current branch to main (if git enabled)
 
-Note: `setup-project` is NOT used for feature development (only for project setup).
+### 8. Returning to previous branch
 
-### 6. Feature directory structure
+If git is enabled and a branch was created, provide instructions for returning
+to the previous branch after the feature is complete:
+
+```bash
+# After PR is merged or feature is complete:
+git checkout <previous-branch>
+# Optionally delete the feature branch:
+git branch -d <branch-name>
+```
+
+The previous branch name is stored in `.vibe/feature-branches/<feature-name>.branch`
+
+## Important: Git Workflow
+
+When `Git Enabled = yes` in the project spec:
+
+1. **This skill** creates a new branch for the feature
+2. **All subsequent work** (design, plan, implement, verify) happens on this branch
+3. **commit skill** commits changes to the current (feature) branch
+4. **pr skill** creates a PR from the feature branch to `main`
+5. **PR must be reviewed and approved** before merging
+6. After merge, return to the previous branch
+
+This ensures:
+- Main branch always remains stable
+- All changes can be reviewed before merging
+- Git history remains clean and organized
+- Multiple features can be developed in parallel
+
+## Feature directory structure
 
 Feature specifications and their related documents should be organized under:
 ```
 docs/features/
-├── <feature-1>/
-│   ├── spec.md
-│   ├── design.md
-│   ├── plan.md
-│   ├── implementation.md
-│   └── verification.md
-├── <feature-2>/
-│   ├── spec.md
-│   └── ...
-└── README.md (optional index)
-```
-
-Or alternatively, flat structure:
-```
-docs/features/
 ├── <feature-1>-spec.md
 ├── <feature-1>-design.md
+├── <feature-1>-plan.md
+├── <feature-1>-implementation.md
+├── <feature-1>-verification.md
 ├── <feature-2>-spec.md
 └── <feature-2>-design.md
 ```
@@ -159,9 +217,8 @@ Use the flat structure by default for simplicity.
 
 ## Relationship with project-spec
 
-- **project-spec**: Global, one per project, contains language, database, framework, conventions
+- **project-spec**: Global, one per project, contains language, database, framework, conventions, git settings
 - **feature-spec**: Feature-specific, many per project, contains feature requirements and context
 
-The feature-spec skill assumes that `project-spec` has already been created and
-the project has been set up using `setup-project`. All feature specifications
-reference the project spec for global context.
+The feature-spec skill **requires** `docs/project-spec.md` to exist and uses it
+for global context, git settings, and conventions.

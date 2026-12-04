@@ -23,19 +23,25 @@ specification from `docs/project-spec.md`.
 ### For new projects (no existing project directory)
 
 1. **Read** `docs/project-spec.md` to extract project parameters
-2. **Ask** the user to confirm or provide any missing parameters:
+2. **Check git settings**: Look for `Git Enabled` and `Initialize Git` in the spec
+3. **Ask** the user to confirm or provide any missing parameters:
    - Project name
    - Module/import path
    - Language (go, node, python, react)
    - Database(s) (postgres, mysql, sqlite, or comma-separated)
    - Stages to include (dev, quality, build, cicd, kubernetes, ai, docs, database)
-   - Whether to initialize git (`--git` flag)
-3. **Build** the Tools CLI if not already built: `go build -o bin/tools ./cmd/tools`
-4. **Execute**: `bin/tools new <name> --lang <lang> --module <module> --db <db> --stages <stages> [--git]`
-5. **Write** `docs/setup.md` with:
+4. **Build** the Tools CLI if not already built: `go build -o bin/tools ./cmd/tools`
+5. **Execute**: 
+   - If `Git Enabled = yes`: `bin/tools new <name> --lang <lang> --module <module> --db <db> --stages <stages> --git`
+   - If `Git Enabled = no`: `bin/tools new <name> --lang <lang> --module <module> --db <db> --stages <stages>`
+6. **If git is enabled**, also configure git settings:
+   - Set `core.hooksPath` to `githooks/` if quality stage was applied
+   - Register AI hooks from `.hooks/hooks.json` into agent settings
+7. **Write** `docs/setup.md` with:
    - The executed command
    - The created directory
    - List of applied stages
+   - Git status (initialized: yes/no)
    - Any warnings or errors
 
 ### For existing projects (project directory exists)
@@ -63,6 +69,7 @@ Parse `docs/project-spec.md` to extract these key-value pairs from the
 
 - **Stages to apply**: `dev,quality,build,cicd,kubernetes,ai,docs,database`
 - **Initialize Git**: `yes`
+- **Git Enabled**: `yes`
 ```
 
 If the information is not in a parseable format, or if `docs/project-spec.md`
@@ -84,26 +91,34 @@ bin/tools new myapp --lang go --module github.com/me/myapp --db postgres,mysql -
 - Created: `/path/to/myapp`
 - Stages applied: dev, quality, build, cicd, kubernetes, ai, docs, database
 - Git initialized: yes
+- Git enabled: yes (features will create branches and PRs)
+- Main branch: main
 - Project spec: docs/project-spec.md (global context for all features)
+
+## Git Configuration (if applicable)
+- hooksPath: githooks/
+- AI hooks registered: yes
 
 ## Next Steps
 Proceed to [design](design) step to create the technical design.
 For feature development, use [feature-spec](../feature-spec/SKILL.md) to create
 feature-specific specifications that reference this project spec.
+If Git Enabled = yes, features will automatically create branches and PRs.
 ```
 
 ## Integration with orchestrate
 
 When used within the `orchestrate` skill flow for **project setup**:
-1. `project-spec` -> creates `docs/project-spec.md` (global project context)
+1. `project-spec` -> creates `docs/project-spec.md` (global project context + git settings)
 2. **`setup-project`** -> reads `docs/project-spec.md`, executes tools, creates `docs/setup.md`
 3. `design` -> reads `docs/project-spec.md` and `docs/setup.md`, creates `docs/design.md`
 4. Continue with plan, implement, verify, commit, pr
 
 For **feature development**, use a separate feature flow:
-1. `feature-spec` -> creates `docs/features/<feature>-spec.md` (references project-spec)
-2. `design` -> creates `docs/features/<feature>-design.md`
-3. Continue with plan, implement, verify, commit, pr
+1. `feature-spec` -> creates `docs/features/<feature>-spec.md` (references project-spec + git settings)
+2. `feature-spec` also creates git branch if `Git Enabled = yes`
+3. `design` -> creates `docs/features/<feature>-design.md`
+4. Continue with plan, implement, verify, commit, pr
 
 ## Important Notes
 
@@ -113,3 +128,4 @@ For **feature development**, use a separate feature flow:
 - For existing projects, use `tools apply` to add individual stages
 - Always check for errors and report them clearly to the user
 - The project spec (`docs/project-spec.md`) remains available for all features to reference
+- If `Git Enabled = yes`, features will create branches named `feat/<feature-name>` and PRs to `main`

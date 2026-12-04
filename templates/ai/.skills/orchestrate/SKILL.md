@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Orchestrate a whole project or feature from specification to a ready PR by running each step skill in order. Includes automatic project setup via setup-project skill. Supports both project-level and feature-level workflows.
+description: Orchestrate a whole project or feature from specification to a ready PR by running each step skill in order. Includes automatic project setup and git workflow management. Supports both project-level and feature-level workflows.
 input: user requirements (interactive) or existing spec files
 output: docs/pr.md or docs/features/<feature>-pr.md
 ---
@@ -11,42 +11,99 @@ Run the step skills in order for either **project setup** or **feature developme
 Each step reads its input file and writes its output markdown file; the output
 of one step is the input of the next, creating a fully file-driven chain under `docs/`.
 
-## Project-Level Workflow (New Projects)
+## 📋 Project-Level Workflow (New Projects)
 
 For creating a new project from scratch:
 
 | # | Step | Skill | Input | Output | Purpose |
 |---|------|-------|-------|--------|---------|
-| 1 | Global project spec | `project-spec` | user answers | `docs/project-spec.md` | Define global context (lang, db, framework) |
+| 1 | Global project spec | `project-spec` | user answers | `docs/project-spec.md` | Define global context + git settings |
 | 2 | Project setup | `setup-project` | `docs/project-spec.md` | `docs/setup.md` | Scaffold project structure |
 | 3 | Technical design | `design` | `docs/project-spec.md`, `docs/setup.md` | `docs/design.md` | Overall architecture |
 | 4 | Task plan | `plan` | `docs/design.md` | `docs/plan.md` | Implementation tasks |
 | 5 | Implementation (TDD) | `implement` | `docs/plan.md` | `docs/implementation.md` | Write code |
 | 6 | Tests + quality gates | `verify` | `docs/implementation.md` | `docs/verification.md` | Validate everything |
-| 7 | Conventional commit | `commit` | `docs/verification.md` | `docs/commits.md` | Commit changes |
-| 8 | Pull request | `pr` | `docs/commits.md` | `docs/pr.md` | Open PR |
+| 7 | Conventional commit | `commit` | `docs/verification.md` | `docs/commits.md` | Commit to current branch |
+| 8 | Pull request | `pr` | `docs/commits.md` | `docs/pr.md` | Create PR (if git enabled) |
 
-**Key insight**: `docs/project-spec.md` is created once and serves as **global
-context** for all subsequent work, including feature development.
+**Git behavior**: If `Git Enabled = yes` in project-spec, `setup-project` initializes
+git. All commits go to the current branch (usually main for project setup).
 
-## Feature-Level Workflow (Existing Projects)
+## 🎯 Feature-Level Workflow (Existing Projects with Git)
 
-For adding features to an existing project (where `docs/project-spec.md` already exists):
+For adding features to an existing project (where `docs/project-spec.md` exists
+and `Git Enabled = yes`):
 
 | # | Step | Skill | Input | Output | Purpose |
 |---|------|-------|-------|--------|---------|
-| 1 | Feature spec | `feature-spec` | user answers, `docs/project-spec.md` | `docs/features/<feature>-spec.md` | Define feature requirements |
+| 1 | Feature spec | `feature-spec` | user answers, `docs/project-spec.md` | `docs/features/<feature>-spec.md` + **git branch** | Define feature + create branch |
 | 2 | Technical design | `design` | `docs/project-spec.md`, `docs/features/<feature>-spec.md` | `docs/features/<feature>-design.md` | Feature architecture |
 | 3 | Task plan | `plan` | `docs/features/<feature>-design.md` | `docs/features/<feature>-plan.md` | Feature tasks |
 | 4 | Implementation (TDD) | `implement` | `docs/features/<feature>-plan.md` | `docs/features/<feature>-implementation.md` | Write feature code |
 | 5 | Tests + quality gates | `verify` | `docs/features/<feature>-implementation.md` | `docs/features/<feature>-verification.md` | Validate feature |
-| 6 | Conventional commit | `commit` | `docs/features/<feature>-verification.md` | append to `docs/commits.md` | Commit feature |
-| 7 | Pull request | `pr` | `docs/commits.md` | `docs/features/<feature>-pr.md` or main PR | Open feature PR |
+| 6 | Conventional commit | `commit` | `docs/features/<feature>-verification.md` | append to `docs/commits.md` | Commit to feature branch |
+| 7 | Pull request | `pr` | `docs/commits.md` | `docs/features/<feature>-pr.md` | Create PR from feature branch to main |
 
-**Key insight**: Each feature spec **references** `docs/project-spec.md` for global
-context (language, database, conventions), ensuring consistency across all features.
+**Git behavior**: 
+- Step 1 creates a new branch: `feat/<feature-name>` (or `fix/`, `refactor/`, etc.)
+- Steps 2-6 work on this feature branch
+- Step 7 pushes the branch and creates a PR to main
+- **All PRs must be reviewed and approved before merging**
 
-## Rules (Both Workflows)
+## ⚙️ Git Workflow Details
+
+### Project Setup with Git
+
+When `Git Enabled = yes` in `docs/project-spec.md`:
+
+1. **`setup-project`** runs: `tools new ... --git`
+2. Git repository is initialized
+3. `core.hooksPath` is set to `githooks/` (if quality stage applied)
+4. AI hooks are registered
+5. Main branch (default: `main`) is ready for feature development
+
+### Feature Development with Git
+
+When starting a new feature with `Git Enabled = yes`:
+
+1. **`feature-spec`** runs and:
+   - Reads `docs/project-spec.md` to check git settings
+   - Asks for feature name and type
+   - **Creates new branch**: `feat/<feature-name>` (or `fix/`, `refactor/`, etc.)
+   - **Switches to that branch**
+   - Saves previous branch to `.vibe/feature-branches/<feature-name>.branch`
+   - Writes `docs/features/<feature-name>-spec.md`
+
+2. **All subsequent steps** (design, plan, implement, verify) work on this feature branch
+
+3. **`commit`** runs and:
+   - Commits changes to the **current branch** (feature branch)
+   - Appends to `docs/commits.md`
+   - Does NOT push (pushing happens in PR step)
+
+4. **`pr`** runs and:
+   - Reads `docs/project-spec.md` for main branch name
+   - **Pushes feature branch** to origin: `git push --set-upstream origin <branch>`
+   - **Creates PR** from feature branch to main: `gh pr create --base main --head <branch>`
+   - Creates PR as **draft** by default
+   - Writes PR info to `docs/features/<feature>-pr.md`
+   - Provides PR URL to user
+
+5. **After PR merge**:
+   - User should return to previous branch: `git checkout <previous-branch>`
+   - Optionally delete feature branch: `git branch -d <feature-branch>`
+
+### Without Git
+
+When `Git Enabled = no` in `docs/project-spec.md`:
+
+- `setup-project` runs without `--git` flag
+- `feature-spec` does NOT create branches
+- All work happens on the current branch
+- `commit` commits to the current branch
+- `pr` skips PR creation (or provides manual instructions)
+
+## 🔄 Rules (Both Workflows)
 
 - Run steps strictly in order; do not start a step whose input file is
   missing or stale — finish (or re-run) the previous step first.
@@ -55,7 +112,7 @@ context (language, database, conventions), ensuring consistency across all featu
 - If the user already has a spec file (project or feature), start from that
   step instead of step 1.
 - **Project spec is always available**: `docs/project-spec.md` provides global
-  context that all steps can reference.
+  context and git settings that all steps reference.
 - Practice skills (`tdd`, `clean-code`, `clean-architecture`), tool skills
   (`sql-migrations`, `git-conventions`) and the always-on `.rules/` /
   `.hooks/` are applied *within* the steps, not as separate pipeline stages.
@@ -63,7 +120,7 @@ context (language, database, conventions), ensuring consistency across all featu
 - If a step fails (e.g. gates not green in `verify`), fix and re-run that
   step and the following ones — never skip ahead.
 
-## Running independent tasks concurrently (multiplexer set)
+## 🎪 Running independent tasks concurrently (multiplexer set)
 
 `docs/plan.md` (or feature plan files) mark each in-scope task as `parallel`
 (with the tasks it may run alongside) or `sequential`. Run each batch of
@@ -85,35 +142,60 @@ parallel tasks concurrently in a terminal multiplexer session set —
 - Never run tasks concurrently when they touch the same files or when one
   task's output is another's input — those stay `sequential` in the plan.
 
-## Quick Reference
+## 📌 Quick Reference
 
 ### For a new project:
 ```
-Use orchestrate → project-spec → setup-project → design → plan → implement → verify → commit → pr
+Use orchestrate → project-spec → setup-project → design → plan → 
+implement → verify → commit → pr
 ```
-Creates `docs/project-spec.md` once, which all future features will reference.
+Creates `docs/project-spec.md` with git settings.
+If git enabled, initializes git repository.
 
-### For a new feature in existing project:
+### For a new feature (git enabled):
 ```
 Use orchestrate → feature-spec → design → plan → implement → verify → commit → pr
 ```
-Each feature spec references the existing `docs/project-spec.md`.
+- `feature-spec` creates branch `feat/<feature-name>`
+- All work happens on this branch
+- `pr` creates PR from feature branch to main
+- **PR must be reviewed before merging**
 
-### Key files:
-- `docs/project-spec.md` - Global, created once, referenced by all
+### For a new feature (git disabled):
+```
+Use orchestrate → feature-spec → design → plan → implement → verify → commit
+```
+All work happens on current branch, no PR created.
+
+## 🔒 Key Files and Directories
+
+### Global (one per project):
+- `docs/project-spec.md` - Global project specification + git settings
 - `docs/setup.md` - Project structure info
-- `docs/features/<feature>-spec.md` - Feature-specific requirements
+- `docs/design.md` - Overall project architecture
+- `docs/plan.md` - Initial project tasks
+- `docs/implementation.md`
+- `docs/verification.md`
+- `docs/commits.md` - All commits (project + features)
+- `docs/pr.md` - Main project PRs
+
+### Per Feature:
+- `docs/features/<feature>-spec.md` - Feature specification
 - `docs/features/<feature>-design.md` - Feature architecture
-- All other files follow the same pattern per feature
+- `docs/features/<feature>-plan.md` - Feature tasks
+- `docs/features/<feature>-implementation.md`
+- `docs/features/<feature>-verification.md`
+- `docs/features/<feature>-pr.md` - Feature PR info
 
-## Important: Project Spec is Always Available
+### Git Tracking:
+- `.vibe/feature-branches/<feature>.branch` - Stores previous branch for each feature
 
-The `docs/project-spec.md` file is the **single source of truth** for:
-- Language and framework conventions
-- Database configuration
-- Quality gates and testing requirements
-- Deployment constraints
-- Practice skills to follow
+## ⚠️ Important: Review Before Merge
 
-All feature specifications and designs **must reference** this file to ensure
-consistency across the entire project.
+When `Git Enabled = yes`:
+- ✅ **All feature development happens in isolated branches**
+- ✅ **Main branch always remains stable**
+- ✅ **All changes can be reviewed before merging**
+- ✅ **Git history remains clean and organized**
+- ✅ **Multiple features can be developed in parallel**
+- ✅ **All PRs must be reviewed and approved before merging**
