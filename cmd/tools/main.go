@@ -62,6 +62,9 @@ Usage:
            --git also points core.hooksPath at githooks/ when the quality stage is applied
   tools apply <stage> --dir DIR [--lang go] [--db postgres[,mysql]] [--project NAME] [--force]
 
+new/apply register .hooks/hooks.json into .claude/settings.json when the
+project ships an AI hooks manifest
+
 Environment:
   TOOLS_LANG   default language for --lang (default "go")
   TOOLS_DB     default database for --db (default "postgres")
@@ -131,18 +134,32 @@ func cmdNew(args []string) error {
 
 	fmt.Println("created", target)
 
-	if *gitInit {
-		err = command.RunIn(target, "git", "init")
-		if err != nil {
-			return fmt.Errorf("new: git init: %w", err)
-		}
+	return setupProject(target, *gitInit)
+}
 
-		_, statErr := os.Stat(filepath.Join(target, "githooks"))
-		if statErr == nil {
-			err = command.RunIn(target, "git", "config", "core.hooksPath", "githooks")
-			if err != nil {
-				return fmt.Errorf("new: git config core.hooksPath: %w", err)
-			}
+// setupProject finishes a new project: register the AI hooks from
+// .hooks/hooks.json into the agent settings, then optionally git init and
+// point core.hooksPath at githooks/ when the quality stage was applied.
+func setupProject(target string, gitInit bool) error {
+	err := tools.SetupAIHooks(target)
+	if err != nil {
+		return fmt.Errorf("new: setup AI hooks: %w", err)
+	}
+
+	if !gitInit {
+		return nil
+	}
+
+	err = command.RunIn(target, "git", "init")
+	if err != nil {
+		return fmt.Errorf("new: git init: %w", err)
+	}
+
+	_, statErr := os.Stat(filepath.Join(target, "githooks"))
+	if statErr == nil {
+		err = command.RunIn(target, "git", "config", "core.hooksPath", "githooks")
+		if err != nil {
+			return fmt.Errorf("new: git config core.hooksPath: %w", err)
 		}
 	}
 
@@ -180,6 +197,11 @@ func cmdApply(args []string) error {
 	err = tools.Apply(positional[0], *lang, *database, *dir, vars, *force)
 	if err != nil {
 		return fmt.Errorf("apply %s: %w", positional[0], err)
+	}
+
+	err = tools.SetupAIHooks(*dir)
+	if err != nil {
+		return fmt.Errorf("apply %s: setup AI hooks: %w", positional[0], err)
 	}
 
 	return nil
