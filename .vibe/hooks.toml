@@ -1,0 +1,27 @@
+# Mistral Vibe Code CLI hooks for this repo.
+# Docs: https://docs.mistral.ai/vibe/code/cli/hooks
+# Loaded only when this directory is a trusted folder.
+
+[[hooks]]
+name = "guard-bash"
+type = "pre_tool"
+match = "re:bash|process_start"
+command = "python3 .vibe/hooks/guard_bash.py"
+timeout = 10.0
+strict = true
+description = "Block dangerous shell commands and force-pushes to protected branches."
+
+[[hooks]]
+name = "format-go"
+type = "post_tool"
+match = "re:edit|write_file"
+command = "python3 .vibe/hooks/format_go.py"
+timeout = 30.0
+description = "Run gofmt on Go files after each edit and tell the agent when a file was reformatted."
+
+[[hooks]]
+name = "session-context"
+type = "session_start"
+command = "python3 .vibe/hooks/session_context.py"
+timeout = 10.0
+description = "Inject a pointer to AGENTS.md rules as context at session start."
