@@ -1,23 +1,48 @@
 ---
 name: design
-description: Turn the project spec into a technical design — architecture, data model, API surface, ADRs. Step 3 of the project flow (after setup-project), orchestrated by the orchestrate skill.
-input: docs/spec.md, docs/setup.md
-output: docs/design.md
+description: Turn the project spec into a technical design — architecture, data model, API surface, ADRs. Step 3 of the project flow (after setup-project) or step 2 of feature flow (after feature-spec). Orchestrated by the orchestrate skill.
+input: docs/project-spec.md (required for context), docs/setup.md or docs/features/<feature>-spec.md (one required)
+output: docs/design.md or docs/features/<feature>-design.md
 ---
 
 # Design
 
-Read the input `docs/spec.md` and `docs/setup.md` and write `docs/design.md`.
+This skill creates a technical design based on specification files. It can operate
+in two modes:
 
-The `docs/setup.md` file contains information about the project structure that
-was created by the `setup-project` skill, which can inform the technical design.
+1. **Project-level design**: Reads `docs/project-spec.md` and `docs/setup.md`
+2. **Feature-level design**: Reads `docs/project-spec.md` and `docs/features/<feature>-spec.md`
 
-## What goes in docs/design.md
+The `docs/project-spec.md` file provides the **global context** (language, database,
+framework, conventions) that applies to all designs.
+
+## When to use
+
+- After `setup-project` has created the project structure (project-level design)
+- After `feature-spec` has defined a feature (feature-level design)
+- When you have a clear specification to design from
+
+## Project-Level Design Mode
+
+When `docs/setup.md` exists but no feature spec exists:
+- Read `docs/project-spec.md` for global context
+- Read `docs/setup.md` for project structure information
+- Write `docs/design.md` with the overall project architecture
+
+## Feature-Level Design Mode
+
+When `docs/features/<feature>-spec.md` exists:
+- Read `docs/project-spec.md` for global context (language, database, conventions)
+- Read `docs/features/<feature>-spec.md` for feature-specific requirements
+- Write `docs/features/<feature>-design.md` with the feature's technical design
+
+## What goes in the design file
 
 - **Architecture**: layers and module/package layout following the
   `clean-architecture` skill and the language rules in `.rules/`; record
   significant decisions as ADRs in `docs/adr/`. Consider the project structure
-  that was set up in `docs/setup.md`.
+  that was set up in `docs/setup.md` (for project-level) or the feature
+  requirements from the feature spec (for feature-level).
 - **Data model**: entities and their relations; if a database is involved,
   the initial schema and the migration plan (see `sql-migrations` skill:
   `migrations/` + `atlas.sum`, one logical change per migration).
@@ -28,3 +53,18 @@ was created by the `setup-project` skill, which can inform the technical design.
 
 Keep it short and decision-oriented: the goal is that `docs/plan.md` can be
 written from this file alone.
+
+## Context from project-spec
+
+Always reference the global project specification for:
+- Language and framework conventions
+- Database schema conventions
+- Quality gates and testing requirements
+- Deployment constraints
+- Practice skills (tdd, clean-code, clean-architecture)
+
+Example reference in design files:
+```markdown
+This design follows the conventions established in [docs/project-spec.md](project-spec.md),
+including the clean architecture layers and testing strategy.
+```

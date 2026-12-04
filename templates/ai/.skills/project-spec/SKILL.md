@@ -1,48 +1,56 @@
 ---
 name: project-spec
-description: Interactively define or update a project's spec by asking questions (language, framework, tools, CI/CD, deployment), then pass to setup-project to scaffold the project. Step 1 of the project flow (orchestrated by the orchestrate skill).
+description: Interactively define the global project specification. Creates docs/project-spec.md which serves as context for all feature specifications. Step 1 of the project setup flow (before setup-project).
 input: user answers (interactive)
-output: docs/spec.md
+output: docs/project-spec.md
 ---
 
-# Project spec
+# Project Specification
 
-## 1. Ask the questions
+This skill creates the **global project specification** that serves as context for
+all feature specifications and development work. The project spec is created once
+per project and remains available throughout the project's lifetime.
+
+## When to use
+
+- When starting a new project
+- When the project spec doesn't exist yet
+- Before using `setup-project` to scaffold the project
+- Before creating any feature specifications
+
+## Workflow
+
+### 1. Ask the questions
 
 Ask the user, batching related questions together:
 
-- Project name and module/import path (e.g. `github.com/me/myapp`)?
-- Language: `go` | `node` | `python` | `react`?
-- Framework and main libraries (e.g. gorilla/mux, express, fastapi)?
-- Database(s): `postgres`, `mysql`, `sqlite`, `none`, or comma-separated for
+- **Project name**: Short identifier for the project
+- **Module/import path** (e.g. `github.com/me/myapp`)?
+- **Language**: `go` | `node` | `python` | `react`?
+- **Framework and main libraries** (e.g. gorilla/mux, express, fastapi)?
+- **Database(s)**: `postgres`, `mysql`, `sqlite`, `none`, or comma-separated for
   several (e.g. `postgres,mysql`)? Drives the `--db` flag, one `atlas.<db>.hcl`
   per engine and the `.env.<db>.example` credential templates
-- Other data stores and infrastructure dependencies (redis, kafka, ...)?
-- CI/CD provider: `github-actions` (default) | `gitlab-ci` | other?
-- Deployment target: `none` | `docker-compose` | `kubernetes`?
-- Which stages to (re)apply: `dev`, `quality`, `build`, `cicd`, `kubernetes`, `ai`, `docs`?
-- Which practice skills should this project enforce (the linkable skill set)?
-  Available in `.skills/`: `tdd`, `clean-code`, `clean-architecture`. Language
-  conventions are not skills: they live as always-on rules in `.rules/`
-  (e.g. `.rules/go-conventions.md` for `go`). Remove the SKILL.md dirs of the
-  skills the project does not follow, and list the chosen ones in `AGENTS.md`.
+- **Other data stores and infrastructure dependencies** (redis, kafka, ...)?
+- **CI/CD provider**: `github-actions` (default) | `gitlab-ci` | other?
+- **Deployment target**: `none` | `docker-compose` | `kubernetes`?
+- **Which stages to (re)apply**: `dev`, `quality`, `build`, `cicd`, `kubernetes`, `ai`, `docs`, `database`
+- **Which practice skills should this project enforce** (the linkable skill set)?
+  Available: `tdd`, `clean-code`, `clean-architecture`. Language conventions are
+  not skills: they live as always-on rules in `.rules/` (e.g. `.rules/go-conventions.md`).
 
-Record the answers as the project spec in `docs/spec.md` (a short markdown
-summary the user can edit later) — this file is the input of the `setup-project`
-step, which will automatically scaffold the project using the Tools CLI.
+Record the answers as the **global project spec** in `docs/project-spec.md` (a
+structured markdown summary that can be referenced by all features).
 
-To run the whole project flow (spec -> setup -> design -> plan -> implement ->
-verify -> commit -> pr), use the `orchestrate` skill instead of stopping here.
+### 2. Format for docs/project-spec.md
 
-## 2. Format for docs/spec.md
-
-Write the spec in a structured format that `setup-project` can parse:
+Write the spec in a structured format that other skills can parse:
 
 ```markdown
 # Project Specification
 
 ## Overview
-Brief description of the project purpose.
+Brief description of the project purpose and scope.
 
 ## Technical Details
 
@@ -61,17 +69,29 @@ Brief description of the project purpose.
 - **Initialize Git**: `yes`
 - **Practice Skills**: `tdd,clean-code,clean-architecture`
 
+## Conventions
+
+All features in this project must follow:
+- Language conventions from `.rules/<language>-conventions.md`
+- Practice skills: tdd, clean-code, clean-architecture
+- Quality gates from `.rules/ci-gates.md`
+
 ## Notes
-Any additional context or constraints.
+Any additional context or constraints that apply to all features.
 ```
 
-The `setup-project` skill will parse this file to extract parameters for the
-`tools new` command. Use clear, consistent formatting with bold labels.
+### 3. This file is the single source of truth
 
-## 3. Pass to setup-project
+The `docs/project-spec.md` file:
+- Is created **once** per project
+- Is **read-only** for most operations (only updated when project-wide changes occur)
+- Serves as **context** for all feature specifications
+- Is referenced by `setup-project`, `feature-spec`, `design`, and other skills
 
-After writing `docs/spec.md`, the next step is `setup-project`, which will:
-- Parse the spec file to extract project parameters
+### 4. Pass to setup-project
+
+After writing `docs/project-spec.md`, the next step is `setup-project`, which will:
+- Parse the project spec file to extract project parameters
 - Ask for any missing information
 - Execute `tools new` or `tools apply` automatically
 - Write `docs/setup.md` with the results
@@ -79,7 +99,19 @@ After writing `docs/spec.md`, the next step is `setup-project`, which will:
 Do not manually run `tools new` or `tools apply` — the `setup-project` skill
 handles this automatically.
 
-## 4. Audit conventions coverage — ALERT on gaps
+### 5. Feature Development
+
+Once the project is set up, use `feature-spec` to create feature-specific specifications:
+- Each feature gets its own spec file under `docs/features/`
+- Feature specs reference `docs/project-spec.md` for global context
+- This allows features to be developed independently while following project conventions
+
+To run the whole **project** flow (spec -> setup -> design -> plan -> implement ->
+verify -> commit -> pr), use the `orchestrate` skill.
+
+To run a **feature** flow, use the feature-oriented orchestrate flow (see feature-spec skill).
+
+## 6. Audit conventions coverage — ALERT on gaps
 
 List every tool/technology now present in the project, detected from:
 `go.mod` / `package.json` / `pyproject.toml`, `Dockerfile`, `docker-compose.yml`,
