@@ -22,8 +22,8 @@ description = "Run gofmt on Go files after each edit and tell the agent when a f
 [[hooks]]
 name = "ding"
 type = "notification"
-command = "sh templates/ai/.hooks/notify.sh"
-description = "Play the ding sound (templates/ai/.hooks/sounds/ding.wav) when Vibe needs you or a turn ends."
+command = "sh templates/ai/.vibe/hooks/notify.sh"
+description = "Play the ding sound (templates/ai/.vibe/hooks/sounds/ding.wav) when Vibe needs you or a turn ends."
 
 [[hooks]]
 name = "session-context"

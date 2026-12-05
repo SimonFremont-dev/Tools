@@ -1,7 +1,7 @@
 #!/bin/sh
 # AI hook: play a "ding" when the agent is waiting for an instruction or an
-# answer to continue (Notification / Stop events in hooks.json).
-# Sounds are stored in .hooks/sounds/.
+# answer to continue (Notification / Stop events in hooks.toml).
+# Sounds are stored in .vibe/hooks/sounds/.
 set -eu
 
 SOUND="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/sounds/totaly_spies.wav"

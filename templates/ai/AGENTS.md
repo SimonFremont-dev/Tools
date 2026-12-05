@@ -16,10 +16,10 @@ This project was scaffolded from the Tools library
 
 ## Changing the project setup with an agent
 
-- Hooks live in `.hooks/` — AI agent hooks (`hooks.json`): `notify.sh` plays a
-  ding from `.hooks/sounds/` (e.g. `totaly_spies.wav`) on Notification/Stop, i.e. when
+- Hooks live in `.vibe/hooks/` — AI agent hooks (`hooks.toml`): `notify.sh` plays a
+  ding from `.vibe/hooks/sounds/` (e.g. `totaly_spies.wav`) on Notification/Stop, i.e. when
   the agent is waiting for an instruction or an answer to continue.
-  `tools new` / `tools apply` register `hooks.json` into `.vibe/settings.json`.
+  Vibe reads `hooks.toml` directly from the project.
 - Rules live in `.rules/` — always-on conventions and good practices:
   - Quality gates: `pre-commit`, `pre-push`, `ci-gates`, `db-lint`
   - Language conventions: `.rules/<language>-conventions.md` (e.g., `.rules/go-conventions.md`)

@@ -44,14 +44,14 @@ var (
 	ErrTargetNotEmpty = errors.New("tools: directory is not empty (use force to overwrite)")
 )
 
-// shouldSymlink returns true if the path is in .hooks, .skills, or .rules and toolsDir is set.
+// shouldSymlink returns true if the path is in .vibe, .hooks, .skills, or .rules and toolsDir is set.
 func shouldSymlink(path, toolsDir string) bool {
 	if toolsDir == "" {
 		return false
 	}
 
 	// Check if path starts with or contains .hooks/, .skills/, or .rules/
-	for _, prefix := range []string{".hooks/", ".skills/", ".rules/"} {
+	for _, prefix := range []string{".vibe/", ".hooks/", ".skills/", ".rules/"} {
 		if strings.HasPrefix(path, prefix) || strings.Contains(path, "/"+prefix) {
 			return true
 		}
