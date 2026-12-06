@@ -167,9 +167,9 @@ func TestApply(t *testing.T) {
 
 func TestNewWithDevAndQualityStages(t *testing.T) {
 	langFiles := map[string][]string{
-		"go":     {"Makefile.lang", ".tool-versions", ".golangci.yml", "scripts/lint-report.sh", ".goreleaser.yaml", "Dockerfile", ".dockerignore", ".github/workflows/ci.yml", ".github/workflows/cd.yml", ".github/workflows/docker.yml", ".github/workflows/release.yml", ".github/dependabot.yml", ".github/pull_request_template.md", ".github/ISSUE_TEMPLATE/bug_report.yml", "PIPELINE.md", "deployments/kustomization.yaml", "deployments/deployment.yaml", "deployments/service.yaml", "deployments/ingress.yaml", "deployments/hpa.yaml", "deployments/overlays/dev/kustomization.yaml", "deployments/overlays/staging/kustomization.yaml", "deployments/overlays/prod/kustomization.yaml", "skaffold.yaml", "AGENTS.md", ".skills/project-spec/SKILL.md", ".vibe/hooks/hooks.toml", ".vibe/hooks/notify.sh", ".vibe/hooks/sounds/ding.wav", ".rules/pre-commit.md", ".rules/pre-push.md", ".rules/ci-gates.md", ".rules/db-lint.md", ".rules/go-conventions.md", ".skills/orchestrate/SKILL.md", ".skills/design/SKILL.md", ".skills/plan/SKILL.md", ".skills/implement/SKILL.md", ".skills/verify/SKILL.md", ".skills/commit/SKILL.md", ".skills/pr/SKILL.md", ".skills/tdd/SKILL.md", ".skills/clean-code/SKILL.md", ".skills/clean-architecture/SKILL.md", "docs/README.md", "docs/spec.md", "docs/adr/0000-template.md", "docs/runbook.md", "docs/git-workflow.md", "CONTRIBUTING.md", "atlas.postgres.hcl", ".env.postgres.example", "migrations/README.md", "scripts/check-branch-name.sh", "githooks/pre-push", ".skills/sql-migrations/SKILL.md", ".skills/git-conventions/SKILL.md"},
-		"node":   {"Makefile.lang", ".tool-versions", "eslint.config.js", ".prettierrc", "commitlint.config.js", "Dockerfile", ".dockerignore", ".github/workflows/ci.yml", ".github/workflows/cd.yml", ".github/workflows/docker.yml", ".github/dependabot.yml", ".github/pull_request_template.md", "PIPELINE.md", "AGENTS.md", ".skills/project-spec/SKILL.md", ".vibe/hooks/hooks.toml", ".vibe/hooks/notify.sh", ".vibe/hooks/sounds/ding.wav", ".rules/pre-commit.md", ".rules/pre-push.md", ".rules/ci-gates.md", ".rules/db-lint.md", ".skills/orchestrate/SKILL.md", ".skills/design/SKILL.md", ".skills/plan/SKILL.md", ".skills/implement/SKILL.md", ".skills/verify/SKILL.md", ".skills/commit/SKILL.md", ".skills/pr/SKILL.md", ".skills/tdd/SKILL.md", ".skills/clean-code/SKILL.md", ".skills/clean-architecture/SKILL.md", "docs/README.md", "docs/spec.md", "docs/adr/0000-template.md", "docs/runbook.md", "docs/git-workflow.md", "CONTRIBUTING.md", "atlas.postgres.hcl", ".env.postgres.example", "migrations/README.md", "scripts/check-branch-name.sh", "githooks/pre-push", ".skills/sql-migrations/SKILL.md", ".skills/git-conventions/SKILL.md"},
-		"python": {"Makefile.lang", ".tool-versions", "ruff.toml", "mypy.ini", "Dockerfile", ".dockerignore", ".github/workflows/ci.yml", ".github/workflows/cd.yml", ".github/workflows/docker.yml", ".github/dependabot.yml", ".github/pull_request_template.md", "PIPELINE.md", "AGENTS.md", ".skills/project-spec/SKILL.md", ".vibe/hooks/hooks.toml", ".vibe/hooks/notify.sh", ".vibe/hooks/sounds/ding.wav", ".rules/pre-commit.md", ".rules/pre-push.md", ".rules/ci-gates.md", ".rules/db-lint.md", ".skills/orchestrate/SKILL.md", ".skills/design/SKILL.md", ".skills/plan/SKILL.md", ".skills/implement/SKILL.md", ".skills/verify/SKILL.md", ".skills/commit/SKILL.md", ".skills/pr/SKILL.md", ".skills/tdd/SKILL.md", ".skills/clean-code/SKILL.md", ".skills/clean-architecture/SKILL.md", "docs/README.md", "docs/spec.md", "docs/adr/0000-template.md", "docs/runbook.md", "docs/git-workflow.md", "CONTRIBUTING.md", "atlas.postgres.hcl", ".env.postgres.example", "migrations/README.md", "scripts/check-branch-name.sh", "githooks/pre-push", ".skills/sql-migrations/SKILL.md", ".skills/git-conventions/SKILL.md"},
+		"go":     {"Makefile.lang", ".tool-versions", ".golangci.yml", "scripts/lint-report.sh", ".goreleaser.yaml", "Dockerfile", ".dockerignore", ".github/workflows/ci.yml", ".github/workflows/cd.yml", ".github/workflows/docker.yml", ".github/workflows/release.yml", ".github/dependabot.yml", ".github/pull_request_template.md", ".github/ISSUE_TEMPLATE/bug_report.yml", "PIPELINE.md", "deployments/kustomization.yaml", "deployments/deployment.yaml", "deployments/service.yaml", "deployments/ingress.yaml", "deployments/hpa.yaml", "deployments/overlays/dev/kustomization.yaml", "deployments/overlays/staging/kustomization.yaml", "deployments/overlays/prod/kustomization.yaml", "skaffold.yaml", "AGENTS.md", ".vibe/skills/project-spec/SKILL.md", ".vibe/hooks.toml", ".vibe/hooks/notify.sh", ".vibe/hooks/sounds/ding.wav", ".rules/pre-commit.md", ".rules/pre-push.md", ".rules/ci-gates.md", ".rules/db-lint.md", ".rules/go-conventions.md", ".vibe/skills/orchestrate/SKILL.md", ".vibe/skills/design/SKILL.md", ".vibe/skills/plan/SKILL.md", ".vibe/skills/implement/SKILL.md", ".vibe/skills/verify/SKILL.md", ".vibe/skills/commit/SKILL.md", ".vibe/skills/pr/SKILL.md", ".vibe/skills/tdd/SKILL.md", ".vibe/skills/clean-code/SKILL.md", ".vibe/skills/clean-architecture/SKILL.md", "docs/README.md", "docs/spec.md", "docs/adr/0000-template.md", "docs/runbook.md", "docs/git-workflow.md", "CONTRIBUTING.md", "atlas.postgres.hcl", ".env.postgres.example", "migrations/README.md", "scripts/check-branch-name.sh", "githooks/pre-push", ".vibe/skills/sql-migrations/SKILL.md", ".vibe/skills/git-conventions/SKILL.md"},
+		"node":   {"Makefile.lang", ".tool-versions", "eslint.config.js", ".prettierrc", "commitlint.config.js", "Dockerfile", ".dockerignore", ".github/workflows/ci.yml", ".github/workflows/cd.yml", ".github/workflows/docker.yml", ".github/dependabot.yml", ".github/pull_request_template.md", "PIPELINE.md", "AGENTS.md", ".vibe/skills/project-spec/SKILL.md", ".vibe/hooks.toml", ".vibe/hooks/notify.sh", ".vibe/hooks/sounds/ding.wav", ".rules/pre-commit.md", ".rules/pre-push.md", ".rules/ci-gates.md", ".rules/db-lint.md", ".vibe/skills/orchestrate/SKILL.md", ".vibe/skills/design/SKILL.md", ".vibe/skills/plan/SKILL.md", ".vibe/skills/implement/SKILL.md", ".vibe/skills/verify/SKILL.md", ".vibe/skills/commit/SKILL.md", ".vibe/skills/pr/SKILL.md", ".vibe/skills/tdd/SKILL.md", ".vibe/skills/clean-code/SKILL.md", ".vibe/skills/clean-architecture/SKILL.md", "docs/README.md", "docs/spec.md", "docs/adr/0000-template.md", "docs/runbook.md", "docs/git-workflow.md", "CONTRIBUTING.md", "atlas.postgres.hcl", ".env.postgres.example", "migrations/README.md", "scripts/check-branch-name.sh", "githooks/pre-push", ".vibe/skills/sql-migrations/SKILL.md", ".vibe/skills/git-conventions/SKILL.md"},
+		"python": {"Makefile.lang", ".tool-versions", "ruff.toml", "mypy.ini", "Dockerfile", ".dockerignore", ".github/workflows/ci.yml", ".github/workflows/cd.yml", ".github/workflows/docker.yml", ".github/dependabot.yml", ".github/pull_request_template.md", "PIPELINE.md", "AGENTS.md", ".vibe/skills/project-spec/SKILL.md", ".vibe/hooks.toml", ".vibe/hooks/notify.sh", ".vibe/hooks/sounds/ding.wav", ".rules/pre-commit.md", ".rules/pre-push.md", ".rules/ci-gates.md", ".rules/db-lint.md", ".vibe/skills/orchestrate/SKILL.md", ".vibe/skills/design/SKILL.md", ".vibe/skills/plan/SKILL.md", ".vibe/skills/implement/SKILL.md", ".vibe/skills/verify/SKILL.md", ".vibe/skills/commit/SKILL.md", ".vibe/skills/pr/SKILL.md", ".vibe/skills/tdd/SKILL.md", ".vibe/skills/clean-code/SKILL.md", ".vibe/skills/clean-architecture/SKILL.md", "docs/README.md", "docs/spec.md", "docs/adr/0000-template.md", "docs/runbook.md", "docs/git-workflow.md", "CONTRIBUTING.md", "atlas.postgres.hcl", ".env.postgres.example", "migrations/README.md", "scripts/check-branch-name.sh", "githooks/pre-push", ".vibe/skills/sql-migrations/SKILL.md", ".vibe/skills/git-conventions/SKILL.md"},
 	}
 	for lang, files := range langFiles {
 		t.Run(lang, func(t *testing.T) {
@@ -442,4 +442,43 @@ func TestDefaultVars(t *testing.T) {
 
 func contains(list []string, s string) bool {
 	return slices.Contains(list, s)
+}
+
+func TestSkillsSymlinkedUnderVibeSkills(t *testing.T) {
+	vars := DefaultVars("demo", "", "go", "postgres")
+
+	// With --tools-dir set, skills land in .vibe/skills (where Vibe loads project
+	// skills from) as symlinks into the Tools repo.
+	dir := filepath.Join(t.TempDir(), "demo")
+	if err := New("demo", "go", "postgres", []string{"ai"}, dir, vars, false, "."); err != nil {
+		t.Fatalf("New() with toolsDir error = %v", err)
+	}
+	link := filepath.Join(dir, ".vibe", "skills", "plan", "SKILL.md")
+	info, err := os.Lstat(link)
+	if err != nil {
+		t.Fatalf(".vibe/skills/plan/SKILL.md missing: %v", err)
+	}
+	if info.Mode()&os.ModeSymlink == 0 {
+		t.Errorf("%s is not a symlink (mode %v); want a symlink into the Tools repo", link, info.Mode())
+	}
+	target, err := os.Readlink(link)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(filepath.ToSlash(target), "templates/ai/.vibe/skills/plan/SKILL.md") {
+		t.Errorf("symlink target = %q, want suffix templates/ai/.vibe/skills/plan/SKILL.md", target)
+	}
+
+	// Without --tools-dir, skills are regular files under .vibe/skills.
+	dir2 := filepath.Join(t.TempDir(), "demo")
+	if err := New("demo", "go", "postgres", []string{"ai"}, dir2, vars, false, ""); err != nil {
+		t.Fatalf("New() without toolsDir error = %v", err)
+	}
+	info2, err := os.Lstat(filepath.Join(dir2, ".vibe", "skills", "plan", "SKILL.md"))
+	if err != nil {
+		t.Fatalf(".vibe/skills/plan/SKILL.md missing without toolsDir: %v", err)
+	}
+	if info2.Mode()&os.ModeSymlink != 0 {
+		t.Errorf("without toolsDir, .vibe/skills/plan/SKILL.md should be a regular file, got a symlink")
+	}
 }

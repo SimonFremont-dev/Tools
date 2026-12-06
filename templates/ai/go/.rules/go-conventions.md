@@ -1,7 +1,7 @@
 # Go conventions
 
 Language rules for Go projects scaffolded from the Tools library. Unlike
-skills (loaded on demand from `.skills/`), rules in `.rules/` are always-on
+skills (loaded on demand from `.vibe/skills/`), rules in `.rules/` are always-on
 conventions for the project's language.
 
 ## Layout

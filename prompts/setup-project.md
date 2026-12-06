@@ -15,7 +15,7 @@ the Tools repository first.
 - Deployment target: `{{DEPLOY_TARGET}}` (`none` | `docker-compose` | `kubernetes`)
 
 Alternatively, hand this file to an agent that has the `project-spec` skill
-(`templates/ai/.skills/project-spec`) — it asks the questions itself, applies
+(`templates/ai/.vibe/skills/project-spec`) — it asks the questions itself, applies
 the stages, and alerts on tools missing from the Tools templates.
 
 ## Todo list (prioritized, execute in order)

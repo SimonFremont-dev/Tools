@@ -44,13 +44,14 @@ var (
 	ErrTargetNotEmpty = errors.New("tools: directory is not empty (use force to overwrite)")
 )
 
-// shouldSymlink returns true if the path is in .vibe, .hooks, .skills, or .rules and toolsDir is set.
+// shouldSymlink returns true if the path is under .vibe/ (hooks and .vibe/skills),
+// .hooks/, .skills/, or .rules/ and toolsDir is set.
 func shouldSymlink(path, toolsDir string) bool {
 	if toolsDir == "" {
 		return false
 	}
 
-	// Check if path starts with or contains .hooks/, .skills/, or .rules/
+	// Check if path starts with or contains .vibe/, .hooks/, .skills/, or .rules/
 	for _, prefix := range []string{".vibe/", ".hooks/", ".skills/", ".rules/"} {
 		if strings.HasPrefix(path, prefix) || strings.Contains(path, "/"+prefix) {
 			return true
@@ -339,6 +340,90 @@ func copyTree(base, dir string, vars Vars, force bool, skipLangs map[string]bool
 	return nil
 }
 
+
+// mergeHooksToml merges template hooks into an existing hooks.toml file.
+// If the target file doesn't exist, it creates it with the template content.
+// If it exists, hooks with the same name are replaced, new hooks are appended.
+func mergeHooksToml(targetPath, templateContent string, force bool) error {
+	// If target doesn't exist, just write the template content
+	if _, err := os.Stat(targetPath); os.IsNotExist(err) {
+		return os.WriteFile(targetPath, []byte(templateContent), defaultPerm)
+	}
+
+	// Read existing content
+	existing, err := os.ReadFile(targetPath)
+	if err != nil {
+		return fmt.Errorf("tools: read %s: %w", targetPath, err)
+	}
+
+	// Parse existing hooks (simple TOML parser for [[hooks]] blocks)
+	existingHooks := parseHooksBlocks(string(existing))
+	templateHooks := parseHooksBlocks(templateContent)
+
+	// Merge: replace hooks with same name, keep others
+	merged := make(map[string]string)
+	order := []string{}
+	for _, h := range existingHooks {
+		name := extractHookName(h)
+		merged[name] = h
+		order = append(order, name)
+	}
+	for _, h := range templateHooks {
+		name := extractHookName(h)
+		if _, exists := merged[name]; !exists {
+			order = append(order, name)
+		}
+		merged[name] = h // replace or add
+	}
+
+	// Rebuild the file
+	var sb strings.Builder
+	sb.WriteString("# Mistral Vibe Code CLI hooks for this repo.\n")
+	sb.WriteString("# Docs: https://docs.mistral.ai/vibe/code/cli/hooks\n")
+	sb.WriteString("# Loaded only when this directory is a trusted folder.\n\n")
+	for _, name := range order {
+		sb.WriteString(merged[name])
+		sb.WriteString("\n")
+	}
+
+	return os.WriteFile(targetPath, []byte(sb.String()), defaultPerm)
+}
+
+// parseHooksBlocks splits TOML content into individual [[hooks]] blocks
+func parseHooksBlocks(content string) []string {
+	var blocks []string
+	lines := strings.Split(content, "\n")
+	var current strings.Builder
+	inBlock := false
+
+	for _, line := range lines {
+		if strings.HasPrefix(line, "[[hooks]]") {
+			if inBlock && current.Len() > 0 {
+				blocks = append(blocks, current.String())
+				current.Reset()
+			}
+			inBlock = true
+		}
+		if inBlock {
+			current.WriteString(line + "\n")
+		}
+	}
+	if inBlock && current.Len() > 0 {
+		blocks = append(blocks, current.String())
+	}
+	return blocks
+}
+
+// extractHookName extracts the name field from a hook block
+func extractHookName(block string) string {
+	for _, line := range strings.Split(block, "\n") {
+		if strings.HasPrefix(line, "name = ") {
+			return strings.Trim(strings.TrimPrefix(line, "name = "), "\"")
+		}
+	}
+	return ""
+}
+
 func copyEntry(base, dir, path string, entry fs.DirEntry, vars Vars, force bool, toolsDir string) error {
 	rel, err := filepath.Rel(base, path)
 	if err != nil {
@@ -357,6 +442,19 @@ func copyEntry(base, dir, path string, entry fs.DirEntry, vars Vars, force bool,
 	name = strings.TrimSuffix(name, ".tmpl")
 
 	target := filepath.Join(dir, filepath.FromSlash(name))
+
+	// Special handling for .vibe/hooks.toml: merge instead of overwrite
+	if !entry.IsDir() && name == ".vibe/hooks.toml" {
+		content, err := renderTemplate(path, vars)
+		if err != nil {
+			return err
+		}
+		err = makeDir(filepath.Dir(target))
+		if err != nil {
+			return err
+		}
+		return mergeHooksToml(target, content, force)
+	}
 
 	// Check if we should create a symlink for this file
 	if !entry.IsDir() && shouldSymlink(name, toolsDir) {

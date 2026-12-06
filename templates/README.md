@@ -25,7 +25,7 @@ for the layout rules and placeholders.
   PR/issue templates
 - `kubernetes/` — kustomize base + dev/staging/prod overlays under `deployments/`,
   root `skaffold.yaml`, secrets guidance in `deployments/README.md`
-- `ai/` — `AGENTS.md` + `.skills/` skill set: `orchestrate` drives the project
+- `ai/` — `AGENTS.md` + `.vibe/skills/` skill set: `orchestrate` drives the project
   flow step skills (`project-spec` → `design` → `plan` → `implement` → `verify`
   → `commit` → `pr`), each reading the previous step's markdown under `docs/`
   and writing its own (spec → design → plan → implementation → verification →

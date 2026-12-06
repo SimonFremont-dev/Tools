@@ -1,6 +1,6 @@
 # {{PROJECT}} — project spec
 
-Filled in by the `project-spec` skill (`.skills/project-spec`). To change the
+Filled in by the `project-spec` skill (`.vibe/skills/project-spec`). To change the
 setup, re-run the skill — it asks the questions and re-applies the stages.
 
 - Name: {{PROJECT}}
@@ -16,6 +16,6 @@ setup, re-run the skill — it asks the questions and re-applies the stages.
 - Stages applied from the Tools repo: bootstrap, dev, quality, build, cicd, kubernetes, ai, docs, database
 - Hooks (`.vibe/hooks/`): AI agent hooks — hooks.toml, notify.sh, sounds/ (ding on Notification/Stop)
 - Rules (`.rules/`): quality gates (pre-commit, pre-push, ci-gates, db-lint) + {{LANG}} language conventions
-- Skill set (`.skills/`): orchestrate + step skills (project-spec, design, plan, implement, verify, commit, pr), tdd, clean-code, clean-architecture, sql-migrations, git-conventions
+- Skill set (`.vibe/skills/`): orchestrate + step skills (project-spec, design, plan, implement, verify, commit, pr), tdd, clean-code, clean-architecture, sql-migrations, git-conventions
 - Coverage alerts — tools used here with NO conventions in the Tools repo
   (researched good practices should be added as templates): TODO

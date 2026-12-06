@@ -16,7 +16,7 @@ All commands go through the Makefile: `make run`, `make test`, `make lint`,
 2. The merge gates in `PIPELINE.md` must be green: pre-checks, format, lint,
    security, test, build (`.github/workflows/ci.yml`).
 3. Fill in `.github/pull_request_template.md`.
-4. Follow the practice skills in `.skills/` (tdd, clean-code, clean-architecture).
+4. Follow the practice skills in `.vibe/skills/` (tdd, clean-code, clean-architecture).
 
 ## Conventions
 

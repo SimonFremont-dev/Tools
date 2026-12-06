@@ -16,10 +16,10 @@ This project was scaffolded from the Tools library
 
 ## Changing the project setup with an agent
 
-- Hooks live in `.hooks/` — AI agent hooks (`hooks.json`): `notify.sh` plays a
-  ding from `.hooks/sounds/` (e.g. `totaly_spies.wav`) on Notification/Stop, i.e. when
+- Hooks live in `.vibe/hooks/` — AI agent hooks (`hooks.toml`): `notify.sh` plays a
+  ding from `.vibe/hooks/sounds/` (e.g. `totaly_spies.wav`) on Notification/Stop, i.e. when
   the agent is waiting for an instruction or an answer to continue.
-  `tools new` / `tools apply` register `hooks.json` into `.vibe/settings.json`.
+  Vibe reads `hooks.toml` directly from the project.
 - Rules live in `.rules/` — always-on conventions and good practices:
   - Quality gates: `pre-commit`, `pre-push`, `ci-gates`, `db-lint`
   - Language conventions: `.rules/<language>-conventions.md` (e.g., `.rules/go-conventions.md`)
@@ -27,12 +27,12 @@ This project was scaffolded from the Tools library
   - **Code quality**: `.rules/clean-code.md`
   - **Testing**: `.rules/tdd.md`
   - **Git workflow**: `.rules/git-conventions.md`
-- Skills live in `.skills/` — this project's skill set:
+- Skills live in `.vibe/skills/` — this project's skill set:
   - `orchestrate` — run the whole project OR feature flow (see workflows below)
   - **Step skills** (user-invocable):
-    - `project-spec` — creates `docs/project-spec.md` (GLOBAL, one per project, includes git settings)
+    - `project-spec` — creates `docs/001-project-spec.md` (GLOBAL, one per project, includes git settings)
     - `setup-project` — automatically executes `tools new`/`tools apply` from project spec
-    - `feature-spec` — creates `docs/features/<feature>-spec.md` + **git branch** (if git enabled)
+    - `feature-spec` — creates `docs/features/<feature>/001-spec.md` + **git branch** (if git enabled)
     - `design` — creates technical design
     - `plan` — creates task plan
     - `implement` — implements with TDD
@@ -52,7 +52,7 @@ This project was scaffolded from the Tools library
 
 ## Git Workflow Settings
 
-The project spec (`docs/project-spec.md`) contains **git settings** that control
+The project spec (`docs/001-project-spec.md`) contains **git settings** that control
 the workflow:
 
 ```markdown
@@ -88,7 +88,7 @@ the workflow:
 - **Enforcement**: Via hooks, CI gates, and code reviews
 - **Examples**: clean-architecture, clean-code, tdd, git-conventions, ci-gates
 
-### Skills (`.skills/`)
+### Skills (`.vibe/skills/`)
 - **Process-driven**: Define WHAT steps to take and WHEN
 - **Workflow**: Guide through specific tasks
 - **Invocation**: Can be user-invocable or model-only
@@ -100,7 +100,7 @@ in `.rules/`. They exist to allow other skills to load them when needed.
 
 ## Project and Feature Specifications
 
-### Global Project Specification (`docs/project-spec.md`)
+### Global Project Specification (`docs/001-project-spec.md`)
 
 - Created **once** per project using the `project-spec` skill
 - Contains: project name, module path, language, framework, database, stages, **git settings**
@@ -108,11 +108,11 @@ in `.rules/`. They exist to allow other skills to load them when needed.
 - **Read-only** for feature development (only updated for project-wide changes)
 - **Controls git workflow** for all features
 
-### Feature Specifications (`docs/features/<feature>-spec.md`)
+### Feature Specifications (`docs/features/<feature>/001-spec.md`)
 
 - Created **per feature** using the `feature-spec` skill
 - Contains: feature name, description, user stories, acceptance criteria, technical requirements
-- **References** `docs/project-spec.md` for global context and git settings
+- **References** `docs/001-project-spec.md` for global context and git settings
 - **Creates git branch** if `Git Enabled = yes` in project spec
 - Allows features to be developed independently while following project conventions
 
@@ -120,14 +120,14 @@ in `.rules/`. They exist to allow other skills to load them when needed.
 
 ### Project Setup Flow (run once)
 ```
-1. project-spec     → docs/project-spec.md   (global context + git settings)
-2. setup-project    → docs/setup.md           (scaffold project)
-3. design           → docs/design.md         (overall architecture)
-4. plan             → docs/plan.md           (initial tasks)
-5. implement        → docs/implementation.md
-6. verify           → docs/verification.md
-7. commit           → docs/commits.md        (commits to current branch)
-8. pr               → docs/pr.md             (creates PR if git enabled)
+1. project-spec     → docs/001-project-spec.md   (global context + git settings)
+2. setup-project    → docs/002-setup.md           (scaffold project)
+3. design           → docs/003-design.md         (overall architecture)
+4. plan             → docs/tasks/001-*.md, ...   (numbered task files in a subfolder)
+5. implement        → docs/005-implementation.md
+6. verify           → docs/006-verification.md
+7. commit           → docs/008-commits.md        (commits to current branch)
+8. pr               → docs/009-pr.md             (creates PR if git enabled)
 ```
 
 Use `orchestrate` skill to run this entire flow automatically.
@@ -137,17 +137,17 @@ feature development with branches and PRs.
 
 ### Feature Development Flow (run per feature)
 ```
-1. feature-spec     → docs/features/<feature>-spec.md + git branch (if enabled)
-2. design           → docs/features/<feature>-design.md
-3. plan             → docs/features/<feature>-plan.md
-4. implement        → docs/features/<feature>-implementation.md
-5. verify           → docs/features/<feature>-verification.md
-6. commit           → append to docs/commits.md (commits to feature branch)
-7. pr               → docs/features/<feature>-pr.md (creates PR to main)
+1. feature-spec     → docs/features/<feature>/001-spec.md + git branch (if enabled)
+2. design           → docs/features/<feature>/002-design.md
+3. plan             → docs/features/<feature>/tasks/001-*.md, ...
+4. implement        → docs/features/<feature>/004-implementation.md
+5. verify           → docs/features/<feature>/005-verification.md
+6. commit           → docs/features/<feature>/007-commits.md (commits to feature branch)
+7. pr               → docs/features/<feature>/008-pr.md (creates PR to main)
 ```
 
 Use `orchestrate` skill to run this flow, which will automatically:
-- Detect existing `docs/project-spec.md`
+- Detect existing `docs/001-project-spec.md`
 - Check git settings
 - Create feature branch if git enabled
 - Commit to feature branch
@@ -158,7 +158,7 @@ Use `orchestrate` skill to run this flow, which will automatically:
 When `Git Enabled = yes`:
 
 1. **Branch Creation** (in `feature-spec`):
-   - Reads git settings from `docs/project-spec.md`
+   - Reads git settings from `docs/001-project-spec.md`
    - Creates branch: `feat/<feature-name>`, `fix/<feature-name>`, etc.
    - Switches to the new branch
    - Saves previous branch to `.vibe/feature-branches/<feature-name>.branch`
@@ -171,7 +171,7 @@ When `Git Enabled = yes`:
    - Pushes feature branch to origin
    - Creates PR from feature branch to main
    - Creates PR as **draft** by default
-   - Writes PR info to `docs/features/<feature>-pr.md`
+   - Writes PR info to `docs/features/<feature>/008-pr.md`
 
 4. **After Merge**:
    ```bash
@@ -184,7 +184,7 @@ When `Git Enabled = yes`:
 
 ## Important: The Project Spec is the Single Source of Truth
 
-All feature specifications **must reference** `docs/project-spec.md` for:
+All feature specifications **must reference** `docs/001-project-spec.md` for:
 - Language and framework conventions
 - Database configuration
 - Quality gates and testing requirements
@@ -213,7 +213,7 @@ This ensures consistency across all features in the project.
 ## Git Configuration Reference
 
 ### Enable Git for a Project
-In `docs/project-spec.md`:
+In `docs/001-project-spec.md`:
 ```markdown
 - **Git Enabled**: yes
 - **Main Branch**: main
