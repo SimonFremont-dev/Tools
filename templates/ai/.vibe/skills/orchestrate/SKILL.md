@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Orchestrate a whole project or feature from specification to a ready PR by running each step skill in order. Includes automatic project setup and git workflow management. Supports both project-level and feature-level workflows. Debug skill runs automatically after verify if failures are detected.
+description: Orchestrate a whole project or feature from specification to a ready PR by running each step skill in order. Includes automatic project setup and git workflow management. Supports both project-level and feature-level workflows. Help-debug skill runs automatically after verify if failures are detected.
 input: user requirements (interactive) or existing spec files
 output: docs/009-pr.md or docs/features/<feature>/008-pr.md
 ---
@@ -27,7 +27,7 @@ docs/
 │   └── ...
 ├── 005-implementation.md    # step 5: implement
 ├── 006-verification.md      # step 6: verify
-├── 007-debug-analysis.md    # step 7: debug (auto if failures)
+├── 007-debug-analysis.md    # step 7: help-debug (auto if failures)
 ├── 008-commits.md           # step 8: commit
 └── 009-pr.md                # step 9: pr
 ```
@@ -42,12 +42,12 @@ docs/features/<feature>/
 │   └── ...
 ├── 004-implementation.md    # step 4: implement
 ├── 005-verification.md      # step 5: verify
-├── 006-debug-analysis.md    # step 6: debug (auto if failures)
+├── 006-debug-analysis.md    # step 6: help-debug (auto if failures)
 ├── 007-commits.md           # step 7: commit
-└── 008-pr.md                # step 8: pr
+└── 008-pr.md                # step 8: pr — updated + all PR checks confirmed
 ```
 
-The **debug skill** automatically runs after verify if any failures are detected.
+The **help-debug skill** automatically runs after verify if any failures are detected.
 
 ## 📋 Project-Level Workflow (New Projects)
 
@@ -61,15 +61,15 @@ For creating a new project from scratch:
 | 4 | Task plan | `plan` | `docs/003-design.md` | `docs/tasks/001-*.md, 002-*.md, ...` | Numbered task files in a subfolder |
 | 5 | Implementation (TDD) | `implement` | `docs/tasks/` | `docs/005-implementation.md` | Write code |
 | 6 | Tests + quality gates | `verify` | `docs/005-implementation.md` | `docs/006-verification.md` | Validate everything |
-| 7 | Debug analysis | `debug` | `docs/006-verification.md` | `docs/007-debug-analysis.md` | **AUTO: Root cause analysis if failures** |
+| 7 | Debug analysis | `help-debug` | `docs/006-verification.md` | `docs/007-debug-analysis.md` | **AUTO: Root cause analysis if failures** |
 | 8 | Conventional commit | `commit` | `docs/006-verification.md` + `docs/007-debug-analysis.md` | `docs/008-commits.md` | Commit to current branch |
 | 9 | Pull request | `pr` | `docs/008-commits.md` | `docs/009-pr.md` | Create PR (if git enabled) |
 
 **Git behavior**: If `Git Enabled = yes` in project-spec, `setup-project` initializes
 git. All commits go to the current branch (usually main for project setup).
 
-**Debug behavior**: Step 7 (debug) runs automatically if `docs/006-verification.md` contains
-any failures (FAIL patterns). If verification passes, debug is skipped.
+**Debug behavior**: Step 7 (help-debug) runs automatically if `docs/006-verification.md` contains
+any failures (FAIL patterns). If verification passes, help-debug is skipped.
 
 ## 🎯 Feature-Level Workflow (Existing Projects with Git)
 
@@ -78,23 +78,23 @@ and `Git Enabled = yes`):
 
 | # | Step | Skill | Input | Output | Purpose |
 |---|------|-------|-------|--------|---------|
-| 1 | Feature spec | `feature-spec` | user answers, `docs/001-project-spec.md` | `docs/features/<feature>/001-spec.md` + **git branch** | Define feature + create branch |
+| 1 | Feature spec | `feature-spec` | user answers, `docs/001-project-spec.md` | `docs/features/<feature>/001-spec.md` + **git branch + draft PR opened immediately** | Define feature + create branch + open PR |
 | 2 | Technical design | `design` | `docs/001-project-spec.md`, `docs/features/<feature>/001-spec.md` | `docs/features/<feature>/002-design.md` | Feature architecture |
 | 3 | Task plan | `plan` | `docs/features/<feature>/002-design.md` | `docs/features/<feature>/tasks/001-*.md, ...` | Numbered task files in a subfolder |
 | 4 | Implementation (TDD) | `implement` | `docs/features/<feature>/tasks/` | `docs/features/<feature>/004-implementation.md` | Write feature code |
 | 5 | Tests + quality gates | `verify` | `docs/features/<feature>/004-implementation.md` | `docs/features/<feature>/005-verification.md` | Validate feature |
-| 6 | Debug analysis | `debug` | `docs/features/<feature>/005-verification.md` | `docs/features/<feature>/006-debug-analysis.md` | **AUTO: Root cause analysis if failures** |
-| 7 | Conventional commit | `commit` | `docs/features/<feature>/005-verification.md` + debug output | `docs/features/<feature>/007-commits.md` | Commit to feature branch |
-| 8 | Pull request | `pr` | `docs/features/<feature>/007-commits.md` | `docs/features/<feature>/008-pr.md` | Create PR from feature branch to main |
+| 6 | Debug analysis | `help-debug` | `docs/features/<feature>/005-verification.md` | `docs/features/<feature>/006-debug-analysis.md` | **AUTO: Root cause analysis if failures** |
+| 7 | Conventional commit | `commit` | `docs/features/<feature>/005-verification.md` + help-debug output | `docs/features/<feature>/007-commits.md` | Commit to feature branch + push (PR stays current) |
+| 8 | Pull request | `pr` | `docs/features/<feature>/007-commits.md` | `docs/features/<feature>/008-pr.md` | Update PR from feature branch to main + **confirm all PR checks passed** |
 
 **Git behavior**: 
-- Step 1 creates a new branch: `feat/<feature-name>` (or `fix/`, `refactor/`, etc.)
-- Steps 2-7 work on this feature branch
-- Step 8 pushes the branch and creates a PR to main
+- Step 1 creates a new branch: `feat/<feature-name>` (or `fix/`, `refactor/`, etc.), pushes it, and **opens a draft PR to main immediately — before any work starts**
+- Steps 2-7 work on this feature branch; step 7 (`commit`) pushes after each commit so the PR stays current
+- Step 8 updates the existing PR and waits until **all PR checks pass** — the work is not finished until they do
 - **All PRs must be reviewed and approved before merging**
 
-**Debug behavior**: Step 6 (debug) runs automatically if `docs/features/<feature>/005-verification.md`
-contains any failures. If verification passes, debug is skipped.
+**Debug behavior**: Step 6 (help-debug) runs automatically if `docs/features/<feature>/005-verification.md`
+contains any failures. If verification passes, help-debug is skipped.
 
 ## ⚙️ Git Workflow Details
 
@@ -118,20 +118,22 @@ When starting a new feature with `Git Enabled = yes`:
    - **Creates new branch**: `feat/<feature-name>` (or `fix/`, `refactor/`, etc.)
    - **Switches to that branch**
    - Saves previous branch to `.vibe/feature-branches/<feature-name>.branch`
+   - **Pushes the branch and opens a draft PR to main immediately** (`gh pr create --draft`), before any work starts — so CI runs on every push
+   - Records the PR number in `.vibe/feature-branches/<feature-name>.pr`
    - Writes `docs/features/<feature-name>/001-spec.md`
 
-2. **All subsequent steps** (design, plan, implement, verify, debug) work on this feature branch
+2. **All subsequent steps** (design, plan, implement, verify, help-debug) work on this feature branch
 
 3. **`commit`** runs and:
    - Commits changes to the **current branch** (feature branch)
+   - **Pushes the branch** so the PR stays current and CI re-runs
    - Appends to `docs/features/<feature-name>/007-commits.md`
-   - Does NOT push (pushing happens in PR step)
 
 4. **`pr`** runs and:
    - Reads `docs/001-project-spec.md` for main branch name
-   - **Pushes feature branch** to origin: `git push --set-upstream origin <branch>`
-   - **Creates PR** from feature branch to main: `gh pr create --base main --head <branch>`
-   - Creates PR as **draft** by default
+   - **Updates the existing draft PR** from feature branch to main (`gh pr edit`), or creates it if missing
+   - Marks it ready for review once local gates are green (`gh pr ready`)
+   - **Waits until all PR checks pass** (`gh pr checks`) — the flow is not finished until they do
    - Writes PR info to `docs/features/<feature>/008-pr.md`
    - Provides PR URL to user
 
@@ -162,7 +164,7 @@ When `Git Enabled = no` in `docs/001-project-spec.md`:
 - Practice skills (`tdd`, `clean-code`, `clean-architecture`, `git-conventions`), 
   tool skills (`sql-migrations`), and the always-on `.rules/` / `.hooks/` are applied
   *within* the steps, not as separate pipeline stages.
-- The **debug skill** runs automatically after verify if failures are detected, or can
+- The **help-debug skill** runs automatically after verify if failures are detected, or can
   be explicitly invoked at any time.
 - After each step, summarize for the user: what was written and where.
 - If a step fails (e.g. gates not green in `verify`), fix and re-run that
@@ -196,7 +198,7 @@ parallel tasks concurrently in a terminal multiplexer session set —
 ### For a new project:
 ```
 Use orchestrate -> project-spec -> setup-project -> design -> plan -> 
-implement -> verify -> debug (auto if failures) -> commit -> pr
+implement -> verify -> help-debug (auto if failures) -> commit -> pr
 ```
 Creates `docs/001-project-spec.md` with git settings.
 If git enabled, initializes git repository.
@@ -205,18 +207,18 @@ If git enabled, initializes git repository.
 ### For a new feature (git enabled):
 ```
 Use orchestrate -> feature-spec -> design -> plan -> implement -> verify -> 
-debug (auto if failures) -> commit -> pr
+help-debug (auto if failures) -> commit -> pr
 ```
-- `feature-spec` creates branch `feat/<feature-name>`
-- All work happens on this branch
-- `pr` creates PR from feature branch to main
+- `feature-spec` creates branch `feat/<feature-name>` and **opens a draft PR to main immediately**
+- All work happens on this branch; every commit is pushed so the PR stays current
+- `pr` updates the PR and **confirms all PR checks passed** before the work is finished
 - **PR must be reviewed before merging**
 - **Debug runs automatically if verify fails.**
 
 ### For a new feature (git disabled):
 ```
 Use orchestrate -> feature-spec -> design -> plan -> implement -> verify -> 
-debug (auto if failures) -> commit
+help-debug (auto if failures) -> commit
 ```
 All work happens on current branch, no PR created.
 **Debug runs automatically if verify fails.**
@@ -256,4 +258,5 @@ When `Git Enabled = yes`:
 - ✅ **Git history remains clean and organized**
 - ✅ **Multiple features can be developed in parallel**
 - ✅ **All PRs must be reviewed and approved before merging**
+- ✅ **The PR is opened as a draft before implementation starts, and all PR checks must pass before the work is finished**
 - ✅ **Debug analysis is automatically generated when verification fails**

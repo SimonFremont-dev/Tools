@@ -88,7 +88,7 @@ func writeAgentSettings(dir string, hooks any) error {
 		return fmt.Errorf("tools: mkdir %s: %w", agentSettingsDir, err)
 	}
 
-	err = os.WriteFile(settingsPath, out, defaultPerm) // #nosec G304 -- path derives from the caller's project dir
+	err = os.WriteFile(settingsPath, out, configPerm) // #nosec G304 -- path derives from the caller's project dir
 	if err != nil {
 		return fmt.Errorf("tools: write %s: %w", settingsPath, err)
 	}
