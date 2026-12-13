@@ -1,12 +1,12 @@
 ---
-name: debug
+name: help-debug
 description: Analyze user input or file content to generate a probability-based ranking of possible causes, issues, or solutions. Automatically runs after verify step if failures are detected, or can be explicitly invoked. Works at both project-level and feature-level based on context.
 input: User text input OR a file path (docs/006-verification.md, docs/005-implementation.md, or any source file) OR output from previous skill
 output: docs/007-debug-analysis.md or docs/features/<feature>/006-debug-analysis.md (based on context)
 auto-run: after verify step if docs/006-verification.md contains failures
 ---
 
-# Debug Skill
+# Help-Debug Skill
 
 This skill performs comprehensive root cause analysis on user input or file content, generating
 a probability-ranked list of possible causes, issues, or solutions. It integrates seamlessly
@@ -14,7 +14,7 @@ into the orchestration workflow and can also be invoked standalone.
 
 ## When to Use
 
-The debug skill operates in two modes:
+The help-debug skill operates in two modes:
 
 ### Automatic Mode
 - **Trigger**: Automatically runs after the verify step if docs/006-verification.md (or
@@ -23,13 +23,13 @@ The debug skill operates in two modes:
 - **Integration**: Part of the orchestrate flow, runs transparently
 
 ### Explicit Mode
-- **Trigger**: User explicitly invokes the debug skill
+- **Trigger**: User explicitly invokes the help-debug skill
 - **Purpose**: Analyze any user input, file, or artifact on demand
 - **Integration**: Standalone or inserted at any point in the workflow
 
 ## Context Detection
 
-The debug skill automatically determines its scope:
+The help-debug skill automatically determines its scope:
 
 1. **Feature-level**: If a feature specification file exists (docs/features/<feature>/001-spec.md)
    - Input: Looks for docs/features/<feature>/005-verification.md or user-provided file
@@ -45,15 +45,15 @@ The debug skill automatically determines its scope:
 
 ### Pattern 1: Automatic After Verify (Recommended)
 
-When orchestrating a project or feature flow, the debug skill automatically runs
+When orchestrating a project or feature flow, the help-debug skill automatically runs
 if verification fails:
 
 ```
 Project-level:
-  verify (fails) -> debug -> commit -> pr
+  verify (fails) -> help-debug -> commit -> pr
   
 Feature-level:
-  verify (fails) -> debug -> commit -> pr
+  verify (fails) -> help-debug -> commit -> pr
 ```
 
 **Behavior**:
@@ -68,7 +68,7 @@ Feature-level:
 User provides a specific file to analyze:
 ```
 Input: "Analyze src/main.go for potential issues"
-Action: debug analyzes the file and generates docs/007-debug-analysis.md
+Action: help-debug analyzes the file and generates docs/007-debug-analysis.md
 ```
 
 ### Pattern 3: Explicit Invocation with User Text
@@ -76,16 +76,16 @@ Action: debug analyzes the file and generates docs/007-debug-analysis.md
 User provides error messages or symptoms directly:
 ```
 Input: "I am getting: panic: runtime error: invalid memory address or nil pointer dereference"
-Action: debug analyzes the text and generates docs/007-debug-analysis.md
+Action: help-debug analyzes the text and generates docs/007-debug-analysis.md
 ```
 
 ### Pattern 4: Chain from Previous Skill
 
 Debug can consume output from any previous skill:
 ```
-From implement: debug analyzes docs/005-implementation.md
-From verify: debug analyzes docs/006-verification.md (automatic if failures)
-From design: debug analyzes docs/003-design.md for potential architectural issues
+From implement: help-debug analyzes docs/005-implementation.md
+From verify: help-debug analyzes docs/006-verification.md (automatic if failures)
+From design: help-debug analyzes docs/003-design.md for potential architectural issues
 ```
 
 ## Output Format
@@ -194,7 +194,7 @@ Based on project specifications from docs/001-project-spec.md:
 
 ## Probability Calculation Methodology
 
-The debug skill uses a weighted scoring system:
+The help-debug skill uses a weighted scoring system:
 
 ### Scoring Components
 
@@ -223,12 +223,12 @@ Step 3: design           -> docs/003-design.md
 Step 4: plan             -> docs/tasks/001-*.md, ...
 Step 5: implement        -> docs/005-implementation.md
 Step 6: verify           -> docs/006-verification.md
-Step 7: debug            -> docs/007-debug-analysis.md  [AUTO-RUN if verify has failures]
+Step 7: help-debug       -> docs/007-debug-analysis.md  [AUTO-RUN if verify has failures]
 Step 8: commit           -> docs/008-commits.md
 Step 9: pr               -> docs/009-pr.md
 ```
 
-**Auto-run Logic**: IF docs/006-verification.md contains failures THEN run debug
+**Auto-run Logic**: IF docs/006-verification.md contains failures THEN run help-debug
 
 ### Feature-Level Workflow
 ```
@@ -237,12 +237,12 @@ Step 2: design           -> docs/features/<feature>/002-design.md
 Step 3: plan             -> docs/features/<feature>/tasks/001-*.md, ...
 Step 4: implement        -> docs/features/<feature>/004-implementation.md
 Step 5: verify           -> docs/features/<feature>/005-verification.md
-Step 6: debug            -> docs/features/<feature>/006-debug-analysis.md  [AUTO-RUN if verify has failures]
+Step 6: help-debug       -> docs/features/<feature>/006-debug-analysis.md  [AUTO-RUN if verify has failures]
 Step 7: commit           -> docs/features/<feature>/007-commits.md
 Step 8: pr               -> docs/features/<feature>/008-pr.md
 ```
 
-**Auto-run Logic**: IF docs/features/<feature>/005-verification.md contains failures THEN run debug
+**Auto-run Logic**: IF docs/features/<feature>/005-verification.md contains failures THEN run help-debug
 
 ## Context from Project Spec
 
@@ -333,25 +333,25 @@ Return error message with usage instructions
 ```
 User: "Run orchestrate for my feature"
 Flow: feature-spec -> design -> plan -> implement -> verify (FAILS)
-Trigger: debug auto-runs
+Trigger: help-debug auto-runs
 Output: docs/features/my-feature/006-debug-analysis.md
 ```
 
 ### Example 2: Explicit File Analysis
 ```
-User: "Use debug on src/database/connection.go"
+User: "Use help-debug on src/database/connection.go"
 Output: docs/007-debug-analysis.md
 ```
 
 ### Example 3: User Text Analysis
 ```
-User: "Use debug: My Go app crashes with panic: runtime error: invalid memory address"
+User: "Use help-debug: My Go app crashes with panic: runtime error: invalid memory address"
 Output: docs/007-debug-analysis.md
 ```
 
 ## Integration Checklist
 
-When connecting debug to orchestration:
+When connecting help-debug to orchestration:
 - [ ] Check if verification file exists and contains failures
 - [ ] Determine scope (project-level or feature-level)
 - [ ] Read docs/001-project-spec.md for context
@@ -396,7 +396,7 @@ Create `.rules/debug.md` in your project:
 
 ## Best Practices
 
-1. **Always check verification results**: If verification fails, debug should run
+1. **Always check verification results**: If verification fails, help-debug should run
 2. **Reference project context**: Use project-spec for language/framework-specific analysis
 3. **Provide actionable recommendations**: Every diagnosis should have a clear next step
 4. **Be conservative with probabilities**: Do not overstate confidence in uncertain diagnoses
