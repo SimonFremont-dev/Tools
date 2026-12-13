@@ -23,8 +23,21 @@ const (
 	templatesRoot  = "templates"
 	stageBootstrap = "bootstrap"
 	defaultPerm    = 0o644
+	configPerm     = 0o600
 	execPerm       = 0o755
 	dirPerm        = 0o750
+
+	// userHooksPrefix marks template files under templates/<stage>/.vibe/hooks/user/
+	// as user-level hooks: they are installed into ~/.vibe instead of the project.
+	userHooksPrefix = ".vibe/hooks/user/"
+
+	projectHooksHeader = "# Mistral Vibe Code CLI hooks for this repo.\n" +
+		"# Docs: https://docs.mistral.ai/vibe/code/cli/hooks\n" +
+		"# Loaded only when this directory is a trusted folder.\n\n"
+
+	userHooksHeader = "# Mistral Vibe Code CLI user-level hooks (~/.vibe/hooks.toml).\n" +
+		"# Docs: https://docs.mistral.ai/vibe/code/cli/hooks\n" +
+		"# Installed by the Tools scaffold; shared by every trusted project.\n\n"
 )
 
 var (
@@ -340,60 +353,80 @@ func copyTree(base, dir string, vars Vars, force bool, skipLangs map[string]bool
 	return nil
 }
 
-
 // mergeHooksToml merges template hooks into an existing hooks.toml file.
 // If the target file doesn't exist, it creates it with the template content.
 // If it exists, hooks with the same name are replaced, new hooks are appended.
-func mergeHooksToml(targetPath, templateContent string, force bool) error {
+func mergeHooksToml(targetPath, templateContent, header string, _ bool) error {
 	// If target doesn't exist, just write the template content
-	if _, err := os.Stat(targetPath); os.IsNotExist(err) {
-		return os.WriteFile(targetPath, []byte(templateContent), defaultPerm)
+	_, err := os.Stat(targetPath)
+	if os.IsNotExist(err) {
+		err = os.WriteFile(targetPath, []byte(templateContent), configPerm)
+		if err != nil {
+			return fmt.Errorf("tools: write %s: %w", targetPath, err)
+		}
+
+		return nil
 	}
 
 	// Read existing content
-	existing, err := os.ReadFile(targetPath)
+	existing, err := os.ReadFile(targetPath) // #nosec G304 -- targetPath is the project's own hooks.toml
 	if err != nil {
 		return fmt.Errorf("tools: read %s: %w", targetPath, err)
 	}
 
 	// Parse existing hooks (simple TOML parser for [[hooks]] blocks)
 	existingHooks := parseHooksBlocks(string(existing))
+
 	templateHooks := parseHooksBlocks(templateContent)
 
 	// Merge: replace hooks with same name, keep others
 	merged := make(map[string]string)
-	order := []string{}
-	for _, h := range existingHooks {
-		name := extractHookName(h)
-		merged[name] = h
+
+	var order []string
+
+	for _, hookBlock := range existingHooks {
+		name := extractHookName(hookBlock)
+		merged[name] = hookBlock
+
 		order = append(order, name)
 	}
-	for _, h := range templateHooks {
-		name := extractHookName(h)
+
+	for _, hookBlock := range templateHooks {
+		name := extractHookName(hookBlock)
+
 		if _, exists := merged[name]; !exists {
 			order = append(order, name)
 		}
-		merged[name] = h // replace or add
+
+		merged[name] = hookBlock // replace or add
 	}
 
 	// Rebuild the file
-	var sb strings.Builder
-	sb.WriteString("# Mistral Vibe Code CLI hooks for this repo.\n")
-	sb.WriteString("# Docs: https://docs.mistral.ai/vibe/code/cli/hooks\n")
-	sb.WriteString("# Loaded only when this directory is a trusted folder.\n\n")
+	var builder strings.Builder
+
+	builder.WriteString(header)
+
 	for _, name := range order {
-		sb.WriteString(merged[name])
-		sb.WriteString("\n")
+		builder.WriteString(merged[name])
+		builder.WriteString("\n")
 	}
 
-	return os.WriteFile(targetPath, []byte(sb.String()), defaultPerm)
+	err = os.WriteFile(targetPath, []byte(builder.String()), configPerm)
+	if err != nil {
+		return fmt.Errorf("tools: write %s: %w", targetPath, err)
+	}
+
+	return nil
 }
 
-// parseHooksBlocks splits TOML content into individual [[hooks]] blocks
+// parseHooksBlocks splits TOML content into individual [[hooks]] blocks.
 func parseHooksBlocks(content string) []string {
 	var blocks []string
+
 	lines := strings.Split(content, "\n")
+
 	var current strings.Builder
+
 	inBlock := false
 
 	for _, line := range lines {
@@ -402,26 +435,38 @@ func parseHooksBlocks(content string) []string {
 				blocks = append(blocks, current.String())
 				current.Reset()
 			}
+
 			inBlock = true
 		}
+
 		if inBlock {
 			current.WriteString(line + "\n")
 		}
 	}
+
 	if inBlock && current.Len() > 0 {
 		blocks = append(blocks, current.String())
 	}
+
 	return blocks
 }
 
-// extractHookName extracts the name field from a hook block
+// extractHookName extracts the name field from a hook block.
 func extractHookName(block string) string {
 	for _, line := range strings.Split(block, "\n") {
-		if strings.HasPrefix(line, "name = ") {
-			return strings.Trim(strings.TrimPrefix(line, "name = "), "\"")
+		if rest, ok := strings.CutPrefix(line, "name = "); ok {
+			return strings.Trim(rest, "\"")
 		}
 	}
+
 	return ""
+}
+
+// isUserHook reports whether name lives under the user-hooks prefix.
+func isUserHook(name string) bool {
+	trimmed := strings.TrimSuffix(userHooksPrefix, "/")
+
+	return name == trimmed || strings.HasPrefix(name, userHooksPrefix)
 }
 
 func copyEntry(base, dir, path string, entry fs.DirEntry, vars Vars, force bool, toolsDir string) error {
@@ -441,51 +486,77 @@ func copyEntry(base, dir, path string, entry fs.DirEntry, vars Vars, force bool,
 
 	name = strings.TrimSuffix(name, ".tmpl")
 
+	// User-level hooks (templates/<stage>/.vibe/hooks/user/) are installed into
+	// ~/.vibe instead of the project, and never symlinked.
+	if isUserHook(name) {
+		return installUserHook(name, path, entry, vars)
+	}
+
 	target := filepath.Join(dir, filepath.FromSlash(name))
 
 	// Special handling for .vibe/hooks.toml: merge instead of overwrite
 	if !entry.IsDir() && name == ".vibe/hooks.toml" {
-		content, err := renderTemplate(path, vars)
-		if err != nil {
-			return err
-		}
-		err = makeDir(filepath.Dir(target))
-		if err != nil {
-			return err
-		}
-		return mergeHooksToml(target, content, force)
+		return copyHooksToml(target, path, vars, force)
 	}
 
 	// Check if we should create a symlink for this file
 	if !entry.IsDir() && shouldSymlink(name, toolsDir) {
-		// Resolve the symlink target
-		linkTarget := filepath.Join(toolsDir, "templates", filepath.Base(base), filepath.FromSlash(rel))
-
-		// Create parent directory if needed
-		err = makeDir(filepath.Dir(target))
-		if err != nil {
-			return err
-		}
-
-		// Remove existing file/dir if force is true
-		if force {
-			os.RemoveAll(target)
-		}
-
-		// Create the symlink
-		err = os.Symlink(linkTarget, target)
-		if err != nil {
-			return fmt.Errorf("tools: symlink %s -> %s: %w", target, linkTarget, err)
-		}
-
-		return nil
+		return symlinkEntry(base, rel, target, force, toolsDir)
 	}
 
 	if entry.IsDir() {
 		return makeDir(target)
 	}
 
-	err = targetExists(target, force)
+	return writeEntry(target, path, name, vars, force)
+}
+
+// copyHooksToml renders the .vibe/hooks.toml template and merges it into target.
+func copyHooksToml(target, path string, vars Vars, force bool) error {
+	content, err := renderTemplate(path, vars)
+	if err != nil {
+		return err
+	}
+
+	err = makeDir(filepath.Dir(target))
+	if err != nil {
+		return err
+	}
+
+	return mergeHooksToml(target, content, projectHooksHeader, force)
+}
+
+// symlinkEntry links target to the corresponding template file in the Tools repo.
+func symlinkEntry(base, rel, target string, force bool, toolsDir string) error {
+	// Resolve the symlink target
+	linkTarget := filepath.Join(toolsDir, "templates", filepath.Base(base), filepath.FromSlash(rel))
+
+	// Create parent directory if needed
+	err := makeDir(filepath.Dir(target))
+	if err != nil {
+		return err
+	}
+
+	// Remove existing file/dir if force is true
+	if force {
+		err = os.RemoveAll(target)
+		if err != nil {
+			return fmt.Errorf("tools: remove %s: %w", target, err)
+		}
+	}
+
+	// Create the symlink
+	err = os.Symlink(linkTarget, target)
+	if err != nil {
+		return fmt.Errorf("tools: symlink %s -> %s: %w", target, linkTarget, err)
+	}
+
+	return nil
+}
+
+// writeEntry renders a template file and writes it to target.
+func writeEntry(target, path, name string, vars Vars, force bool) error {
+	err := targetExists(target, force)
 	if err != nil {
 		return err
 	}
@@ -493,7 +564,8 @@ func copyEntry(base, dir, path string, entry fs.DirEntry, vars Vars, force bool,
 	// Remove existing file if force is true to ensure correct permissions are applied
 	// (os.WriteFile preserves existing file permissions on some systems)
 	if force {
-		if err := os.Remove(target); err != nil && !os.IsNotExist(err) {
+		err = os.Remove(target)
+		if err != nil && !os.IsNotExist(err) {
 			return fmt.Errorf("tools: remove existing file %s: %w", target, err)
 		}
 	}
@@ -502,6 +574,40 @@ func copyEntry(base, dir, path string, entry fs.DirEntry, vars Vars, force bool,
 	if err != nil {
 		return err
 	}
+
+	err = makeDir(filepath.Dir(target))
+	if err != nil {
+		return err
+	}
+
+	return writeFile(target, content, filePerm(name))
+}
+
+// installUserHook renders a template file from the user-hooks subfolder into
+// the user's Vibe config: scripts land in ~/.vibe/hooks/, and a hooks.toml
+// snippet is merged into ~/.vibe/hooks.toml.
+func installUserHook(name, path string, entry fs.DirEntry, vars Vars) error {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return fmt.Errorf("tools: resolve home dir for user hooks: %w", err)
+	}
+
+	rel := strings.TrimPrefix(name, userHooksPrefix)
+
+	if entry.IsDir() {
+		return makeDir(filepath.Join(home, ".vibe", "hooks", filepath.FromSlash(rel)))
+	}
+
+	content, err := renderTemplate(path, vars)
+	if err != nil {
+		return err
+	}
+
+	if rel == "hooks.toml" {
+		return mergeHooksToml(filepath.Join(home, ".vibe", "hooks.toml"), content, userHooksHeader, false)
+	}
+
+	target := filepath.Join(home, ".vibe", "hooks", filepath.FromSlash(rel))
 
 	err = makeDir(filepath.Dir(target))
 	if err != nil {

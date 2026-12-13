@@ -173,6 +173,8 @@ func TestNewWithDevAndQualityStages(t *testing.T) {
 	}
 	for lang, files := range langFiles {
 		t.Run(lang, func(t *testing.T) {
+			t.Setenv("HOME", t.TempDir()) // the ai stage installs user-level hooks into ~/.vibe
+
 			dir := filepath.Join(t.TempDir(), "demo")
 
 			vars := DefaultVars("demo", "", lang, "postgres")
@@ -445,6 +447,9 @@ func contains(list []string, s string) bool {
 }
 
 func TestSkillsSymlinkedUnderVibeSkills(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home) // the ai stage installs user-level hooks into ~/.vibe
+
 	vars := DefaultVars("demo", "", "go", "postgres")
 
 	// With --tools-dir set, skills land in .vibe/skills (where Vibe loads project
@@ -469,6 +474,15 @@ func TestSkillsSymlinkedUnderVibeSkills(t *testing.T) {
 		t.Errorf("symlink target = %q, want suffix templates/ai/.vibe/skills/plan/SKILL.md", target)
 	}
 
+	// User-level hooks are installed into ~/.vibe even with --tools-dir, and
+	// never symlinked into the project.
+	if _, err := os.Stat(filepath.Join(dir, ".vibe", "hooks", "user")); err == nil {
+		t.Errorf("with toolsDir, project must not contain .vibe/hooks/user/")
+	}
+	if _, err := os.Stat(filepath.Join(home, ".vibe", "hooks", "guard_env.py")); err != nil {
+		t.Errorf("with toolsDir, user hook script missing in ~/.vibe/hooks: %v", err)
+	}
+
 	// Without --tools-dir, skills are regular files under .vibe/skills.
 	dir2 := filepath.Join(t.TempDir(), "demo")
 	if err := New("demo", "go", "postgres", []string{"ai"}, dir2, vars, false, ""); err != nil {
@@ -480,5 +494,63 @@ func TestSkillsSymlinkedUnderVibeSkills(t *testing.T) {
 	}
 	if info2.Mode()&os.ModeSymlink != 0 {
 		t.Errorf("without toolsDir, .vibe/skills/plan/SKILL.md should be a regular file, got a symlink")
+	}
+}
+
+func TestAIStageInstallsUserHooks(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+
+	dir := filepath.Join(t.TempDir(), "demo")
+	vars := DefaultVars("demo", "", "go", "postgres")
+
+	if err := New("demo", "go", "postgres", []string{"ai"}, dir, vars, false, ""); err != nil {
+		t.Fatalf("New() error = %v", err)
+	}
+
+	// The guard script lands in the user-level hooks dir...
+	script := filepath.Join(home, ".vibe", "hooks", "guard_env.py")
+	data, err := os.ReadFile(script)
+	if err != nil {
+		t.Fatalf("user hook script missing: %v", err)
+	}
+	if !strings.Contains(string(data), "guard-env") {
+		t.Errorf("guard_env.py does not look like the guard-env hook")
+	}
+
+	// ...its [[hooks]] block is merged into the user-level hooks.toml...
+	hooksToml, err := os.ReadFile(filepath.Join(home, ".vibe", "hooks.toml"))
+	if err != nil {
+		t.Fatalf("user hooks.toml missing: %v", err)
+	}
+	if !strings.Contains(string(hooksToml), `name = "guard-env"`) {
+		t.Errorf("user hooks.toml missing the guard-env hook:\n%s", hooksToml)
+	}
+	if !strings.Contains(string(hooksToml), "~/.vibe/hooks/guard_env.py") {
+		t.Errorf("user hooks.toml must point at the user-level script:\n%s", hooksToml)
+	}
+
+	// ...and nothing user-level leaks into the project.
+	if _, err := os.Stat(filepath.Join(dir, ".vibe", "hooks", "user")); err == nil {
+		t.Errorf("project must not contain .vibe/hooks/user/")
+	}
+	projectHooks, err := os.ReadFile(filepath.Join(dir, ".vibe", "hooks.toml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(projectHooks), "guard-env") {
+		t.Errorf("project hooks.toml must not contain the user-level guard-env hook:\n%s", projectHooks)
+	}
+
+	// Re-applying the stage merges instead of duplicating the hook.
+	if err := Apply("ai", "go", "postgres", dir, vars, true, ""); err != nil {
+		t.Fatalf("Apply(ai) error = %v", err)
+	}
+	hooksToml, err = os.ReadFile(filepath.Join(home, ".vibe", "hooks.toml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(string(hooksToml), `name = "guard-env"`) != 1 {
+		t.Errorf("guard-env hook duplicated in user hooks.toml:\n%s", hooksToml)
 	}
 }
