@@ -11,6 +11,21 @@ Run the step skills in order for either **project setup** or **feature developme
 Each step reads its input file and writes its output markdown file; the output
 of one step is the input of the next, creating a fully file-driven chain under `docs/`.
 
+## Rights granted while running this skill
+
+Rights not listed here are **not** granted. This skill delegates to the step
+skills, so its rights are the union of theirs, scoped per step:
+
+| Path | Read | Write | Execute |
+|---|---|---|---|
+| all of `docs/` and `docs/features/<feature>/` | yes | yes — only the output file of the step currently running | no |
+| `.vibe/feature-branches/` | yes | yes — tracking files created by `feature-spec` | no |
+| project source tree | yes | yes — via the `implement` step, within each task's own rights block only | no |
+
+Executable commands (execute rights): everything the step skills may run —
+`make …` targets, `bin/tools …`, `git …`, `gh …`, and the multiplexer
+(`tmux` by default; `MUX=zellij` or `MUX=screen`) for parallel task batches.
+
 Every output file is **numbered with its step number** (zero-padded, 3 digits), so the
 chain is visible in a plain file listing. The `plan` step is the only one whose output
 is a folder: one numbered file per task in a `tasks/` subfolder.

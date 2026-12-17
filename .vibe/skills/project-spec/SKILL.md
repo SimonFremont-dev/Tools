@@ -11,6 +11,19 @@ This skill creates the **global project specification** that serves as context f
 all feature specifications and development work. The project spec is created once
 per project and remains available throughout the project's lifetime.
 
+## Rights granted while running this skill
+
+Rights not listed here are **not** granted. This skill only asks questions and
+writes one file; it runs no commands.
+
+| Path | Read | Write | Execute |
+|---|---|---|---|
+| `docs/001-project-spec.md` | yes (read-only once written) | yes — create/overwrite this one file only | no |
+| project tree (`go.mod`, `package.json`, `pyproject.toml`, `Dockerfile`, `docker-compose.yml`, `.github/workflows/`, `deployments/`, `Makefile`, `.vibe/`, `.rules/`, …) | yes — for the conventions-coverage audit in step 6 | no | no |
+| Tools repo `templates/` tree (coverage audit in step 6) | yes | no | no |
+
+Executable commands: none.
+
 ## When to use
 
 - When starting a new project

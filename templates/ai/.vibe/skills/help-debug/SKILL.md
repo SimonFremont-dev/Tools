@@ -12,6 +12,19 @@ This skill performs comprehensive root cause analysis on user input or file cont
 a probability-ranked list of possible causes, issues, or solutions. It integrates seamlessly
 into the orchestration workflow and can also be invoked standalone.
 
+## Rights granted while running this skill
+
+Rights not listed here are **not** granted. This is a read-only analysis skill:
+it writes only the debug analysis file and runs no commands.
+
+| Path | Read | Write | Execute |
+|---|---|---|---|
+| input file (verification, implementation, or any source file given by the user) | yes | no | no |
+| `docs/001-project-spec.md` | yes | no | no |
+| `docs/007-debug-analysis.md` or `docs/features/<feature>/006-debug-analysis.md` | yes | yes — create/overwrite this one file only | no |
+
+Executable commands: none.
+
 ## When to Use
 
 The help-debug skill operates in two modes:

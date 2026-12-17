@@ -11,6 +11,20 @@ Commit changes to the **current git branch**. This skill works for both:
 - Project-level commits (to main or development branch)
 - Feature-level commits (to feature branches when git is enabled)
 
+## Rights granted while running this skill
+
+Rights not listed here are **not** granted.
+
+| Path | Read | Write | Execute |
+|---|---|---|---|
+| verification input file (`docs/006-verification.md` or `docs/features/<feature>/005-verification.md`) | yes | no | no |
+| commits log (`docs/008-commits.md` or `docs/features/<feature>/007-commits.md`) | yes | yes — append entries, create if missing | no |
+| git working tree, index and history | yes | yes — via `git add` + `git commit` only | no |
+
+Executable commands (execute rights): `git branch --show-current`,
+`git status`, `git add`, `git commit`, `git rev-parse HEAD`, and `git push`
+(feature branch, to keep the draft PR current).
+
 ## When to use
 
 - After verification passes (all gates green)

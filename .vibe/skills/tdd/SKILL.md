@@ -8,6 +8,18 @@ user-invocable: false
 
 This skill ensures that test-driven development workflow is followed during implementation.
 
+## Rights granted while running this skill
+
+Rights not listed here are **not** granted. This is a model-only, rule-based
+skill: it changes no files and runs no commands.
+
+| Path | Read | Write | Execute |
+|---|---|---|---|
+| `.rules/tdd.md` (the referenced always-on rules) | yes | no | no |
+| project source tree (to check compliance while loaded) | yes | no | no |
+
+Executable commands: none.
+
 ## How it works
 
 The actual rules are defined in `.rules/tdd.md` and are **always-on**.

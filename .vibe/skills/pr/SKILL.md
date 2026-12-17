@@ -13,6 +13,21 @@ feature-spec before any work started**; this step updates it and — before the
 work is considered finished — confirms that **all PR checks passed**.
 This skill works for both project-level and feature-level PRs.
 
+## Rights granted while running this skill
+
+Rights not listed here are **not** granted.
+
+| Path | Read | Write | Execute |
+|---|---|---|---|
+| `docs/001-project-spec.md` | yes | no | no |
+| commits input file (`docs/008-commits.md` or `docs/features/<feature>/007-commits.md`) | yes | no | no |
+| `docs/009-pr.md` or `docs/features/<feature>/008-pr.md` | yes | yes — create/overwrite this one file only | no |
+
+Executable commands (execute rights): `git branch --show-current`,
+`git push [--set-upstream origin <branch>]`, `gh pr list`, `gh pr view`,
+`gh pr edit`, `gh pr create … --draft`, `gh pr ready`, `gh pr checks [--watch]`,
+`gh run view <run-id> --log-failed`.
+
 ## When to use
 
 - As the final step, after committing changes to a feature branch

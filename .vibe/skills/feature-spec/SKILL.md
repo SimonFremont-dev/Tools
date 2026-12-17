@@ -12,6 +12,21 @@ specification. The project spec (`docs/001-project-spec.md`) provides the global
 context (language, database, conventions) and **git settings** that determine
 if this feature should create a git branch.
 
+## Rights granted while running this skill
+
+Rights not listed here are **not** granted.
+
+| Path | Read | Write | Execute |
+|---|---|---|---|
+| `docs/001-project-spec.md` | yes | no | no |
+| `docs/features/<feature>/` | yes | yes — `001-spec.md` and the `008-pr.md` placeholder only | no |
+| `.vibe/feature-branches/<feature>.branch` and `.vibe/feature-branches/<feature>.pr` | yes | yes — create/overwrite these tracking files | no |
+| rest of the project tree | yes | no | no |
+
+Executable commands (only when `Git Enabled = yes` in the project spec):
+- `git rev-parse --is-inside-work-tree`, `git branch --show-current`, `git stash`, `git checkout -b <branch-name>`, `git push --set-upstream origin <branch-name>`
+- `gh pr create … --draft`
+
 ## When to use
 
 - When adding a new feature to an existing project

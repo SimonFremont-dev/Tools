@@ -16,6 +16,20 @@ in two modes:
 The `docs/001-project-spec.md` file provides the **global context** (language, database,
 framework, conventions) that applies to all designs.
 
+## Rights granted while running this skill
+
+Rights not listed here are **not** granted. This skill writes exactly one design
+file; it runs no commands.
+
+| Path | Read | Write | Execute |
+|---|---|---|---|
+| `docs/001-project-spec.md` | yes | no | no |
+| `docs/002-setup.md` (project mode) or `docs/features/<feature>/001-spec.md` (feature mode) | yes | no | no |
+| `docs/003-design.md` or `docs/features/<feature>/002-design.md` | yes | yes — create/overwrite this one file only | no |
+| `docs/adr/` | yes | yes — ADR files only, for architectural decisions | no |
+
+Executable commands: none.
+
 ## When to use
 
 - After `setup-project` has created the project structure (project-level design)

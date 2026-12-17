@@ -8,6 +8,18 @@ user-invocable: false
 
 This skill ensures that clean code practices are applied during the workflow.
 
+## Rights granted while running this skill
+
+Rights not listed here are **not** granted. This is a model-only, rule-based
+skill: it changes no files and runs no commands.
+
+| Path | Read | Write | Execute |
+|---|---|---|---|
+| `.rules/clean-code.md` (the referenced always-on rules) | yes | no | no |
+| project source tree (to check compliance while loaded) | yes | no | no |
+
+Executable commands: none.
+
 ## How it works
 
 The actual rules are defined in `.rules/clean-code.md` and are **always-on**.

@@ -11,6 +11,23 @@ This skill automates project scaffolding using the Tools CLI, eliminating the ne
 to manually run `tools new` or `tools apply` commands. It reads the global project
 specification from `docs/001-project-spec.md`.
 
+## Rights granted while running this skill
+
+Rights not listed here are **not** granted.
+
+| Path | Read | Write | Execute |
+|---|---|---|---|
+| `docs/001-project-spec.md` | yes | no | no |
+| `docs/002-setup.md` | yes | yes — create/overwrite this one file only | no |
+| new project directory (created by `tools new`) | yes | yes — all files scaffolded by the CLI | no |
+| existing project tree (when running `tools apply`) | yes | yes — only the files of the stages being (re)applied | no |
+| `.git/` config and `githooks/` | yes | yes — only when `Git Enabled = yes` (git init, `core.hooksPath`) | no |
+
+Executable commands (execute rights):
+- `go build -o bin/tools ./cmd/tools`
+- `bin/tools new <name> …` / `bin/tools apply <stage> --lang <lang> --dir . [--force]`
+- `git init` / `git config core.hooksPath githooks/` (only if `Git Enabled = yes`)
+
 ## When to use
 
 - After `project-spec` has created `docs/001-project-spec.md` with the global project requirements

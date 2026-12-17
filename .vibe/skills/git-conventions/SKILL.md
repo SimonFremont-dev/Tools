@@ -8,6 +8,18 @@ user-invocable: false
 
 This skill ensures that git conventions are followed for commits and branches.
 
+## Rights granted while running this skill
+
+Rights not listed here are **not** granted. This is a model-only, rule-based
+skill: it changes no files and runs no commands.
+
+| Path | Read | Write | Execute |
+|---|---|---|---|
+| `.rules/git-conventions.md` (the referenced always-on rules) | yes | no | no |
+| project source tree (to check compliance while loaded) | yes | no | no |
+
+Executable commands: none.
+
 ## How it works
 
 The actual conventions are defined in `.rules/git-conventions.md` and are **always-on**.

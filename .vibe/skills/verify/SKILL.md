@@ -12,6 +12,20 @@ Read the input implementation file (`docs/005-implementation.md` or
 set and write the verification file (`docs/006-verification.md` or
 `docs/features/<feature>/005-verification.md`) with the results.
 
+## Rights granted while running this skill
+
+Rights not listed here are **not** granted.
+
+| Path | Read | Write | Execute |
+|---|---|---|---|
+| implementation input file (`docs/005-implementation.md` or `docs/features/<feature>/004-implementation.md`) | yes | no | no |
+| whole project source tree | yes | yes — only to fix failing gates | no |
+| verification output file (`docs/006-verification.md` or `docs/features/<feature>/005-verification.md`) | yes | yes — create/overwrite this one file only | no |
+
+Executable commands (execute rights): `make fmt`, `make fmt-check`, `make lint`,
+`make lint-report`, `make security`, `make test`, `make build`, and
+`make db-lint` when migrations were added.
+
 ## Commands (see `.rules/ci-gates.md` for the CI equivalents)
 
 - `make fmt` then `make fmt-check`

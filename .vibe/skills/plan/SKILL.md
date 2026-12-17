@@ -11,6 +11,18 @@ Read the input design file and create **one numbered file per task** in a `tasks
 subfolder. Task numbers are zero-padded 3 digits (`001`, `002`, ...) and define the
 execution order.
 
+## Rights granted while running this skill
+
+Rights not listed here are **not** granted. This skill writes only the numbered
+task files; it runs no commands.
+
+| Path | Read | Write | Execute |
+|---|---|---|---|
+| design input file (`docs/003-design.md` or `docs/features/<feature>/002-design.md`) | yes | no | no |
+| `docs/tasks/` (project) or `docs/features/<feature>/tasks/` (feature) | yes | yes — create the folder and the `NNN-<task>.md` files only | no |
+
+Executable commands: none.
+
 ## Output structure
 
 For **project-level** planning (input: `docs/003-design.md`):
@@ -27,6 +39,8 @@ Each numbered task file (e.g. `docs/tasks/001-<task-name>.md`) contains:
 
 - a one-line description,
 - the files it is expected to touch,
+- a **rights block**: the exact files/folders the task may read and write, and
+  the commands it may execute — enforced per task by the `implement` skill,
 - how it will be tested (the behavior to cover, per the `tdd` skill),
 - dependencies on earlier tasks (by number),
 - a concurrency marker: `parallel` (list the task numbers it may run alongside) or

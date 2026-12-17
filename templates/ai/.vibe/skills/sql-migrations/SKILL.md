@@ -14,6 +14,20 @@ The project's database structure history lives in `migrations/`, managed by
   comma-separated for several); URLs come from env vars, credentials live in
   `.env.<db>.example` merged into the gitignored `.env` (`make env`) — never commit them
 
+## Rights granted while running this skill
+
+Rights not listed here are **not** granted.
+
+| Path | Read | Write | Execute |
+|---|---|---|---|
+| `migrations/`, `atlas.sum`, `atlas.<db>.hcl`, `.env.<db>.example`, `.rules/db-lint.md` | yes | no | no |
+| new `migrations/NNNN_<name>.sql` files | no | yes — create new migration files only | no |
+| `atlas.sum` | yes | yes — updated by `atlas` itself; always commit it | no |
+| already-applied migration files | yes | **no — never edit an applied migration** | no |
+
+Executable commands (execute rights): `make db-new name=<name>`,
+`make db-lint`, `make db-apply`, `make db-status`, `atlas schema inspect --env dev`.
+
 ## Workflow
 
 - New migration: `make db-new name=add_users_table` (`atlas migrate new`)
