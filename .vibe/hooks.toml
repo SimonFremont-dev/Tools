@@ -17,6 +17,7 @@ description = "Block dangerous shell commands and force-pushes to protected bran
 
 
 
+
 [[hooks]]
 name = "format-go"
 type = "post_tool"
@@ -24,6 +25,7 @@ match = "re:edit|write_file"
 command = "python3 .vibe/hooks/format_go.py"
 timeout = 30.0
 description = "Run gofmt on Go files after each edit and tell the agent when a file was reformatted."
+
 
 
 
@@ -53,6 +55,7 @@ description = "Inject a pointer to AGENTS.md rules as context at session start."
 
 
 
+
 [[hooks]]
 name = "stop-ding"
 type = "session_end"
@@ -60,5 +63,15 @@ command = "sh .vibe/hooks/notify.sh"
 timeout = 10.0
 strict = false
 description = "Play the ding sound when a Vibe session stops."
+
+
+[[hooks]]
+name = "scope-guard"
+type = "pre_tool"
+match = "re:write_file|edit|bash|process_start|process_write|run_typescript|agents_spawn"
+command = "python3 .vibe/hooks/guard_scope.py"
+timeout = 10.0
+strict = true
+description = "Confine the orchestrate step agents (.vibe/agents/) to their skill's read/write/execute rights and deny force-push for every agent. Other agents are otherwise unaffected."
 
 

@@ -1,34 +1,66 @@
 ---
 name: orchestrate
-description: Orchestrate a whole project or feature from specification to a ready PR by running each step skill in order. Includes automatic project setup and git workflow management. Supports both project-level and feature-level workflows. Help-debug skill runs automatically after verify if failures are detected.
+description: Orchestrate a whole project or feature from specification to a ready PR by spawning each step's dedicated subagent in order. Includes automatic project setup and git workflow management. Supports both project-level and feature-level workflows. Help-debug agent runs automatically after verify if failures are detected.
 input: user requirements (interactive) or existing spec files
 output: docs/009-pr.md or docs/features/<feature>/008-pr.md
 ---
 
 # Orchestrate a Project or Feature
 
-Run the step skills in order for either **project setup** or **feature development**.
+Run the step skills in order for either **project setup** or **feature development**,
+delegating each step to its own subagent (see [Step agents](#step-agents)).
 Each step reads its input file and writes its output markdown file; the output
 of one step is the input of the next, creating a fully file-driven chain under `docs/`.
 
 ## Rights granted while running this skill
 
-Rights not listed here are **not** granted. This skill delegates to the step
-skills, so its rights are the union of theirs, scoped per step:
+Rights not listed here are **not** granted. This skill delegates every step to
+its step agent, so its own rights are deliberately narrow:
 
 | Path | Read | Write | Execute |
 |---|---|---|---|
-| all of `docs/` and `docs/features/<feature>/` | yes | yes — only the output file of the step currently running | no |
-| `.vibe/feature-branches/` | yes | yes — tracking files created by `feature-spec` | no |
-| project source tree | yes | yes — via the `implement` step, within each task's own rights block only | no |
+| all of `docs/` and `docs/features/<feature>/` | yes | yes — only the implementation file, when merging a parallel task batch | no |
+| `.vibe/feature-branches/` | yes | no — the `feature-spec` agent writes the tracking files | no |
+| project source tree | yes | no — the `implement`/`verify` agents write within their task rights | no |
 
-Executable commands (execute rights): everything the step skills may run —
-`make …` targets, `bin/tools …`, `git …`, `gh …`, and the multiplexer
-(`tmux` by default; `MUX=zellij` or `MUX=screen`) for parallel task batches.
+Executable commands (execute rights): the agents spawn tool (one spawn per
+step; concurrent spawns for parallel task batches) and read-only shell for
+monitoring (`ls`, `cat`, `git status`, `git log`).
 
 Every output file is **numbered with its step number** (zero-padded, 3 digits), so the
 chain is visible in a plain file listing. The `plan` step is the only one whose output
 is a folder: one numbered file per task in a `tasks/` subfolder.
+
+## Step agents
+
+Each step runs as its own subagent, defined in `.vibe/agents/<step>.toml`
+(installed by the ai stage) and named after the skill it runs. Spawning the
+step agent gives the step a fresh context with only its own skills loadable,
+and the scope guard (`.vibe/hooks/guard_scope.py`) confines it to that
+skill's rights block — so in-scope work never asks you for approval.
+
+| Step | Agent (`config_name`) | Skills it may load |
+|---|---|---|
+| project-spec | `project-spec` | `project-spec` |
+| setup-project | `setup-project` | `setup-project` |
+| feature-spec | `feature-spec` | `feature-spec`, `git-conventions` |
+| design | `design` | `design`, `clean-architecture` |
+| plan | `plan` | `plan` |
+| implement | `implement` | `implement`, `tdd`, `clean-code`, `clean-architecture`, `sql-migrations` |
+| verify | `verify` | `verify` |
+| help-debug | `help-debug` | `help-debug` |
+| commit | `commit` | `commit`, `git-conventions` |
+| pr | `pr` | `pr`, `git-conventions` |
+
+To run a step: spawn its agent with the agents spawn tool, `config_name` set
+to the agent name. The first message names the input file paths, the output
+file the agent must write, and what to return (a short summary). Spawn
+returns immediately: wait for the result, then check the output file exists
+before starting the next step. If a step fails, fix and re-run that step and
+the following ones — never skip ahead.
+
+Agents inherit the session's model by default; see AGENTS.md ("Step agents")
+for pinning a smaller, cheaper model per agent (opt-in).
 
 ### Project-level files (`docs/`)
 ```
@@ -62,11 +94,13 @@ docs/features/<feature>/
 └── 008-pr.md                # step 8: pr — updated + all PR checks confirmed
 ```
 
-The **help-debug skill** automatically runs after verify if any failures are detected.
+The **help-debug agent** automatically runs after verify if any failures are detected.
 
-## 📋 Project-Level Workflow (New Projects)
+## Project-Level Workflow (New Projects)
 
-For creating a new project from scratch:
+For creating a new project from scratch. Each step runs as the subagent of
+the same name (see [Step agents](#step-agents)); the Skill column names both
+the skill the agent loads and the agent's `config_name`.
 
 | # | Step | Skill | Input | Output | Purpose |
 |---|------|-------|-------|--------|---------|
@@ -86,10 +120,10 @@ git. All commits go to the current branch (usually main for project setup).
 **Debug behavior**: Step 7 (help-debug) runs automatically if `docs/006-verification.md` contains
 any failures (FAIL patterns). If verification passes, help-debug is skipped.
 
-## 🎯 Feature-Level Workflow (Existing Projects with Git)
+## Feature-Level Workflow (Existing Projects with Git)
 
 For adding features to an existing project (where `docs/001-project-spec.md` exists
-and `Git Enabled = yes`):
+and `Git Enabled = yes`). Each step runs as the subagent of the same name.
 
 | # | Step | Skill | Input | Output | Purpose |
 |---|------|-------|-------|--------|---------|
@@ -102,7 +136,7 @@ and `Git Enabled = yes`):
 | 7 | Conventional commit | `commit` | `docs/features/<feature>/005-verification.md` + help-debug output | `docs/features/<feature>/007-commits.md` | Commit to feature branch + push (PR stays current) |
 | 8 | Pull request | `pr` | `docs/features/<feature>/007-commits.md` | `docs/features/<feature>/008-pr.md` | Update PR from feature branch to main + **confirm all PR checks passed** |
 
-**Git behavior**: 
+**Git behavior**:
 - Step 1 creates a new branch: `feat/<feature-name>` (or `fix/`, `refactor/`, etc.), pushes it, and **opens a draft PR to main immediately — before any work starts**
 - Steps 2-7 work on this feature branch; step 7 (`commit`) pushes after each commit so the PR stays current
 - Step 8 updates the existing PR and waits until **all PR checks pass** — the work is not finished until they do
@@ -111,7 +145,7 @@ and `Git Enabled = yes`):
 **Debug behavior**: Step 6 (help-debug) runs automatically if `docs/features/<feature>/005-verification.md`
 contains any failures. If verification passes, help-debug is skipped.
 
-## ⚙️ Git Workflow Details
+## Git Workflow Details
 
 ### Project Setup with Git
 
@@ -166,62 +200,61 @@ When `Git Enabled = no` in `docs/001-project-spec.md`:
 - `commit` commits to the current branch
 - `pr` skips PR creation (or provides manual instructions)
 
-## 🔄 Rules (Both Workflows)
+## Rules (Both Workflows)
 
 - Run steps strictly in order; do not start a step whose input file is
   missing or stale — finish (or re-run) the previous step first.
+- Delegate every step to its step agent (see [Step agents](#step-agents));
+  do not execute a step's skill inline in this session.
 - Steps are always sequential; concurrency applies only *within* the
   `implement` step, across independent tasks (see below).
 - If the user already has a spec file (project or feature), start from that
   step instead of step 1.
 - **Project spec is always available**: `docs/001-project-spec.md` provides global
   context and git settings that all steps reference.
-- Practice skills (`tdd`, `clean-code`, `clean-architecture`, `git-conventions`), 
+- Practice skills (`tdd`, `clean-code`, `clean-architecture`, `git-conventions`),
   tool skills (`sql-migrations`), and the always-on `.rules/` / `.hooks/` are applied
-  *within* the steps, not as separate pipeline stages.
-- The **help-debug skill** runs automatically after verify if failures are detected, or can
+  *within* the step agents, not as separate pipeline stages.
+- The **help-debug agent** runs automatically after verify if failures are detected, or can
   be explicitly invoked at any time.
 - After each step, summarize for the user: what was written and where.
 - If a step fails (e.g. gates not green in `verify`), fix and re-run that
   step and the following ones — never skip ahead.
 
-## 🎪 Running independent tasks concurrently (multiplexer set)
+## Running independent tasks concurrently (step agents)
 
 `docs/tasks/` (or `docs/features/<feature>/tasks/`) holds one numbered file per
 task (`001-<task>.md`, `002-<task>.md`, ...); each file marks the task as `parallel`
 (with the tasks it may run alongside) or `sequential`. Run each batch of
-parallel tasks concurrently in a terminal multiplexer session set —
-**default: `tmux`** (set `MUX=zellij` or `MUX=screen` to switch).
+parallel tasks by spawning one `implement` agent per task in the same turn —
+tool calls in one turn run concurrently:
 
-- For each task in the batch, open a dedicated window in a session named
-  after the project, e.g.:
-  `tmux new-session -d -s <project> -n <task>` (first task) then
-  `tmux new-window -t <project> -n <task>` for the others, and drive each
-  with `tmux send-keys -t <project>:<task> '<agent command for the task>' Enter`.
-- Wait for the whole batch: poll each window with
-  `tmux capture-pane -t <project>:<task> -p` and read the result; a task is
-  done when its agent reports completion or its output file exists.
-- Collect and merge the batch results (code, implementation.md entries),
-  resolve any conflict between tasks that touched the same area, then proceed
-  to the next batch. Kill the session when done (`tmux kill-session -t <project>`)
-  or reuse it for the next batch.
+- Spawn each task's agent with `config_name` = `implement`; the message names
+  the task file (e.g. `docs/tasks/001-<task>.md`), points at its rights block,
+  and asks for a per-task summary (in a parallel batch the agent does not
+  write the shared implementation file).
+- Wait for the whole batch and collect each agent's summary.
+- Merge the summaries into the implementation file yourself (this is the one
+  file this skill may write), resolve any conflict between tasks that touched
+  the same area, then proceed to the next batch.
 - Never run tasks concurrently when they touch the same files or when one
   task's output is another's input — those stay `sequential` in the plan.
 
-## 📌 Quick Reference
+## Quick Reference
 
 ### For a new project:
 ```
-Use orchestrate -> project-spec -> setup-project -> design -> plan -> 
+Use orchestrate -> project-spec -> setup-project -> design -> plan ->
 implement -> verify -> help-debug (auto if failures) -> commit -> pr
 ```
+Each step is spawned as its own subagent (`.vibe/agents/<step>.toml`).
 Creates `docs/001-project-spec.md` with git settings.
 If git enabled, initializes git repository.
 **Debug runs automatically if verify fails.**
 
 ### For a new feature (git enabled):
 ```
-Use orchestrate -> feature-spec -> design -> plan -> implement -> verify -> 
+Use orchestrate -> feature-spec -> design -> plan -> implement -> verify ->
 help-debug (auto if failures) -> commit -> pr
 ```
 - `feature-spec` creates branch `feat/<feature-name>` and **opens a draft PR to main immediately**
@@ -232,13 +265,13 @@ help-debug (auto if failures) -> commit -> pr
 
 ### For a new feature (git disabled):
 ```
-Use orchestrate -> feature-spec -> design -> plan -> implement -> verify -> 
+Use orchestrate -> feature-spec -> design -> plan -> implement -> verify ->
 help-debug (auto if failures) -> commit
 ```
 All work happens on current branch, no PR created.
 **Debug runs automatically if verify fails.**
 
-## 🔒 Key Files and Directories
+## Key Files and Directories
 
 ### Global (one per project):
 - `docs/001-project-spec.md` - Global project specification + git settings
@@ -261,17 +294,22 @@ All work happens on current branch, no PR created.
 - `007-commits.md` - Feature commits
 - `008-pr.md` - Feature PR info
 
+### Step agents and enforcement (installed by the ai stage):
+- `.vibe/agents/<step>.toml` - One subagent profile per step skill
+- `.vibe/hooks/guard_scope.py` - Scope guard: confines each step agent to its skill's rights
+- `.vibe/config.toml` - Allowlists the step commands so in-scope calls never prompt
+
 ### Git Tracking:
 - `.vibe/feature-branches/<feature>.branch` - Stores previous branch for each feature
 
-## ⚠️ Important: Review Before Merge
+## Important: Review Before Merge
 
 When `Git Enabled = yes`:
-- ✅ **All feature development happens in isolated branches**
-- ✅ **Main branch always remains stable**
-- ✅ **All changes can be reviewed before merging**
-- ✅ **Git history remains clean and organized**
-- ✅ **Multiple features can be developed in parallel**
-- ✅ **All PRs must be reviewed and approved before merging**
-- ✅ **The PR is opened as a draft before implementation starts, and all PR checks must pass before the work is finished**
-- ✅ **Debug analysis is automatically generated when verification fails**
+- **All feature development happens in isolated branches**
+- **Main branch always remains stable**
+- **All changes can be reviewed before merging**
+- **Git history remains clean and organized**
+- **Multiple features can be developed in parallel**
+- **All PRs must be reviewed and approved before merging**
+- **The PR is opened as a draft before implementation starts, and all PR checks must pass before the work is finished**
+- **Debug analysis is automatically generated when verification fails**

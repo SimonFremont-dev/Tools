@@ -64,6 +64,12 @@ func shouldSymlink(path, toolsDir string) bool {
 		return false
 	}
 
+	// .vibe/config.toml is user-editable project config: always render it as
+	// a regular file, never symlink it into the shared Tools repo.
+	if path == ".vibe/config.toml" || strings.HasSuffix(path, "/.vibe/config.toml") {
+		return false
+	}
+
 	// Check if path starts with or contains .vibe/, .hooks/, .skills/, or .rules/
 	for _, prefix := range []string{".vibe/", ".hooks/", ".skills/", ".rules/"} {
 		if strings.HasPrefix(path, prefix) || strings.Contains(path, "/"+prefix) {

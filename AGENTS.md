@@ -49,6 +49,63 @@ This project was scaffolded from the Tools library
     - `sql-migrations` (Atlas: migrations/ + atlas.sum, atlas.hcl)
 - Re-apply a stage: `tools apply <stage> --lang go --dir . [--force]`
   (build the CLI from the Tools repo: `go build -o bin/tools ./cmd/tools`).
+- Step agents live in `.vibe/agents/` — one subagent per step skill, spawned by
+  `orchestrate` instead of running steps inline (see [Step agents](#step-agents)).
+
+## Step agents
+
+Each step skill also has a dedicated subagent in `.vibe/agents/<step>.toml`
+(same name as the skill). `orchestrate` spawns these agents instead of running
+the steps inline: each agent gets a fresh context with only its own skills
+loadable, and the scope guard (`.vibe/hooks/guard_scope.py`, registered in
+`.vibe/hooks.toml`) confines it to its skill's read/write/execute rights
+block — in-scope work never asks you for approval. The project
+`.vibe/config.toml` allowlists the step commands so they run prompt-free;
+that list applies session-wide, so trim it to taste.
+
+| Agent | Skill it runs | May write | May run |
+|---|---|---|---|
+| `project-spec` | `project-spec` | `docs/001-project-spec.md` | read-only shell |
+| `setup-project` | `setup-project` | `docs/002-setup.md` + scaffolded files | `go build`, `bin/tools`, `git init/config`, `make` |
+| `feature-spec` | `feature-spec` | `docs/features/<feature>/`, `.vibe/feature-branches/` | branch, push, `gh pr create` |
+| `design` | `design` | design file, `docs/adr/` | read-only shell |
+| `plan` | `plan` | `docs/tasks/`, `docs/features/<feature>/tasks/` | read-only shell |
+| `implement` | `implement` | the task's own rights block | `make`, `atlas` |
+| `verify` | `verify` | verification file + gate fixes | `make` |
+| `help-debug` | `help-debug` | debug analysis file | read-only shell |
+| `commit` | `commit` | commits log | `git status/add/commit/push` |
+| `pr` | `pr` | PR info file | `git push`, `gh pr`, `gh run` |
+
+The guard denies force-push for every agent, and denies step agents any write
+to `.vibe/agents/`, `.vibe/hooks/`, `.vibe/config.toml`, `.rules/` or another
+step's input files. The main session and agents spawned without a
+`config_name` are not confined.
+
+### Pinning a model per step agent (opt-in)
+
+Agents inherit the session's model by default. To run mechanical steps on a
+smaller, cheaper model, define an alias in your `[[models]]` (user
+`~/.vibe/config.toml` or project `.vibe/config.toml`), then set `active_model`
+(and optionally `thinking`) in the agent's `.vibe/agents/<step>.toml`:
+
+```toml
+# ~/.vibe/config.toml
+[[models]]
+name = "your-small-model"
+provider = "mistral"
+alias = "tools-small"
+```
+
+```toml
+# .vibe/agents/verify.toml
+active_model = "tools-small"
+thinking = "low"
+```
+
+An alias Vibe cannot resolve rejects the whole agent file, so check the alias
+exists first (`/model` lists them); `thinking` requires `active_model`.
+With `--tools-dir`, agent files are symlinks into the Tools repo — replace
+the symlink with a regular copy before editing one.
 
 ## Git Workflow Settings
 

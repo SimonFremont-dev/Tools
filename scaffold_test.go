@@ -554,3 +554,119 @@ func TestAIStageInstallsUserHooks(t *testing.T) {
 		t.Errorf("guard-env hook duplicated in user hooks.toml:\n%s", hooksToml)
 	}
 }
+
+// stepAgentNames are the orchestrate step agents the ai stage must install
+// under .vibe/agents/, one per step skill, named after the skill they run.
+var stepAgentNames = []string{
+	"project-spec", "setup-project", "feature-spec", "design", "plan",
+	"implement", "verify", "help-debug", "commit", "pr",
+}
+
+func TestAIStageInstallsStepAgents(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home) // the ai stage installs user-level hooks into ~/.vibe
+
+	dir := filepath.Join(t.TempDir(), "demo")
+	vars := DefaultVars("demo", "", "go", "postgres")
+
+	if err := New("demo", "go", "postgres", []string{"ai"}, dir, vars, false, ""); err != nil {
+		t.Fatalf("New() error = %v", err)
+	}
+
+	for _, name := range stepAgentNames {
+		p := filepath.Join(dir, ".vibe", "agents", name+".toml")
+		data, err := os.ReadFile(p)
+		if err != nil {
+			t.Errorf("step agent missing: %s: %v", p, err)
+			continue
+		}
+		if !strings.Contains(string(data), `agent_type = "subagent"`) {
+			t.Errorf("%s: not a subagent profile", p)
+		}
+		if !strings.Contains(string(data), "description") {
+			t.Errorf("%s: no description (the orchestrator delegates by description)", p)
+		}
+		if placeholderRe.Match(data) {
+			t.Errorf("%s: unresolved placeholder (breaks --tools-dir symlink mode)", p)
+		}
+	}
+
+	for _, f := range []string{".vibe/config.toml", ".vibe/hooks/guard_scope.py"} {
+		data, err := os.ReadFile(filepath.Join(dir, f))
+		if err != nil {
+			t.Errorf("expected %s: %v", f, err)
+			continue
+		}
+		if placeholderRe.Match(data) {
+			t.Errorf("%s: unresolved placeholder", f)
+		}
+	}
+
+	hooks, err := os.ReadFile(filepath.Join(dir, ".vibe", "hooks.toml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(hooks), `name = "scope-guard"`) {
+		t.Errorf("project hooks.toml missing the scope-guard hook:\n%s", hooks)
+	}
+	if !strings.Contains(string(hooks), ".vibe/hooks/guard_scope.py") {
+		t.Errorf("project hooks.toml must point at the project-level guard script:\n%s", hooks)
+	}
+}
+
+func TestAIVibeTemplatesHaveNoPlaceholders(t *testing.T) {
+	// Files under .vibe/ are symlinked raw into the project with --tools-dir,
+	// so a {{PLACEHOLDER}} there would leak unresolved into every project.
+	err := fs.WalkDir(templatesFS, "templates/ai/.vibe", func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			return nil
+		}
+		data, rerr := templatesFS.ReadFile(path)
+		if rerr != nil {
+			return rerr
+		}
+		if placeholderRe.Match(data) {
+			t.Errorf("%s: placeholder in a .vibe template (symlinked raw with --tools-dir)", path)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestAIConfigTomlNeverSymlinked(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+
+	vars := DefaultVars("demo", "", "go", "postgres")
+
+	dir := filepath.Join(t.TempDir(), "demo")
+	if err := New("demo", "go", "postgres", []string{"ai"}, dir, vars, false, "."); err != nil {
+		t.Fatalf("New() with toolsDir error = %v", err)
+	}
+
+	// Agent profiles are placeholder-free, so they symlink into the Tools repo.
+	link := filepath.Join(dir, ".vibe", "agents", "verify.toml")
+	info, err := os.Lstat(link)
+	if err != nil {
+		t.Fatalf(".vibe/agents/verify.toml missing: %v", err)
+	}
+	if info.Mode()&os.ModeSymlink == 0 {
+		t.Errorf("%s is not a symlink; want a symlink into the Tools repo", link)
+	}
+
+	// config.toml is user-editable project config: always a regular file,
+	// never a symlink into the shared Tools repo.
+	cfg := filepath.Join(dir, ".vibe", "config.toml")
+	info2, err := os.Lstat(cfg)
+	if err != nil {
+		t.Fatalf(".vibe/config.toml missing: %v", err)
+	}
+	if info2.Mode()&os.ModeSymlink != 0 {
+		t.Errorf(".vibe/config.toml must not be a symlink (user-editable project config)")
+	}
+}

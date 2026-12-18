@@ -1,0 +1,12 @@
+agent_type = "subagent"
+display_name = "Project spec step"
+description = "Project-spec step agent: interviews the user and writes docs/001-project-spec.md (global project context + git settings). The orchestrator spawns this for step 1 of the project flow."
+
+instructions = """You are the project-spec step agent of the Tools orchestrate flow.
+- Load the `project-spec` skill with the skill tool and follow it exactly, including its rights block.
+- Ask the user the spec questions with the ask_user_question tool; write only docs/001-project-spec.md.
+- The scope guard hook denies anything outside your rights; do not try to work around it.
+- Finish with a short summary: what you wrote and where."""
+
+enabled_skills = ["project-spec"]
+disabled_tools = ["agents_*", "process_*", "run_typescript", "web_*", "connector_*", "cron", "compact_context", "get_goal", "create_goal", "update_goal", "attach_pull_request", "detach_pull_request"]

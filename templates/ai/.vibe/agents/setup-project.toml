@@ -1,0 +1,13 @@
+agent_type = "subagent"
+display_name = "Setup project step"
+description = "Setup-project step agent: scaffolds the project from docs/001-project-spec.md (tools new/apply, git init when enabled) and writes docs/002-setup.md. The orchestrator spawns this for step 2 of the project flow."
+
+instructions = """You are the setup-project step agent of the Tools orchestrate flow.
+- Load the `setup-project` skill with the skill tool and follow it exactly, including its rights block.
+- Build the Tools CLI (go build -o bin/tools ./cmd/tools) and run bin/tools new/apply as the skill directs.
+- Write only docs/002-setup.md yourself; everything else is created by the scaffold commands.
+- The scope guard hook denies anything outside your rights; do not try to work around it.
+- Finish with a short summary: what was scaffolded and where the output file is."""
+
+enabled_skills = ["setup-project"]
+disabled_tools = ["agents_*", "process_*", "run_typescript", "web_*", "connector_*", "cron", "compact_context", "get_goal", "create_goal", "update_goal", "attach_pull_request", "detach_pull_request"]

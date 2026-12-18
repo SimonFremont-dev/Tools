@@ -14,6 +14,9 @@
   project: when the stage is applied, files are installed into `~/.vibe/hooks/` and
   a `hooks.toml` snippet is merged into `~/.vibe/hooks.toml` (shared by every trusted
   project, e.g. the `guard-env` hook that blocks reading `.env` files).
+- `templates/<stage>/.vibe/agents/` — step agent profiles (Vibe subagent TOMLs, one
+  per step skill). Like everything under `.vibe/`, they must stay placeholder-free:
+  with `--tools-dir` they are symlinked raw into the project.
 - `templates/bootstrap/common/` — language-independent bootstrap files (LICENSE,
   .gitattributes, .editorconfig), merged before `bootstrap/<lang>/`; not listed as a language.
 - `prompts/` — prompt templates given to an AI agent; they are not copied into projects.
@@ -39,6 +42,10 @@ Placeholders also work in file and directory names, e.g. `cmd/{{PROJECT}}/main.g
 
 - Every file under `templates/` must render with no leftover `{{...}}`;
   the engine fails the whole copy when a placeholder is unresolved.
+- Files under `.vibe/` are symlinked raw into the project with `--tools-dir`
+  (so they must stay placeholder-free), except `.vibe/config.toml`, which is
+  always rendered as a regular file: it is user-editable project config and
+  must never point into the shared Tools repo.
 - Keep templates plain text; dotfiles are embedded via `all:templates`.
 - A template file ending in `.tmpl` is written without the suffix. Use it
   for files this module's own Go tooling must not pick up (a template
