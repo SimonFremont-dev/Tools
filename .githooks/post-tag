@@ -1,0 +1,29 @@
+#!/bin/sh
+# post-tag hook: when a version tag (v*) is created, validate the plugin,
+# pack it, and publish it to the private registry.
+#
+# Publishing to the Mistral plugin library requires an interactive
+# `mistral login` session (API keys are not accepted for publish), so this
+# hook is meant to run on the machine that creates the tag, not in CI.
+# Override the publish command with TOOLS_PLUGIN_PUBLISH_CMD, e.g.:
+#   TOOLS_PLUGIN_PUBLISH_CMD="mistral apps publish --app tools" git tag v1.2.0
+set -eu
+
+tag=$(git describe --exact-match --tags HEAD 2>/dev/null) || exit 0
+case "$tag" in
+  v*) ;;
+  *) exit 0 ;;
+esac
+
+echo "[post-tag] version tag $tag detected"
+
+python3 scripts/validate_plugin.py
+python3 scripts/pack_plugin.py "$tag"
+
+if [ -n "${TOOLS_PLUGIN_PUBLISH_CMD:-}" ]; then
+  echo "[post-tag] publishing: $TOOLS_PLUGIN_PUBLISH_CMD"
+  sh -c "$TOOLS_PLUGIN_PUBLISH_CMD"
+else
+  echo "[post-tag] TOOLS_PLUGIN_PUBLISH_CMD not set; plugin packed but not published."
+  echo "[post-tag] run e.g.: mistral login && TOOLS_PLUGIN_PUBLISH_CMD='mistral apps publish' git tag $tag --force"
+fi

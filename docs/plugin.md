@@ -76,6 +76,48 @@ The `tools:scope-guard` hook still confines each step agent to its skill's
 rights block and denies force-push for every agent, independently of this
 allowlist.
 
+## Update
+
+Local dev (edit this repo, `/reload-plugins` in Vibe picks changes up):
+
+```sh
+ln -s "$(pwd)" ~/.vibe/plugins/tools
+```
+
+Released versions (track `main` from the remote, not the working tree):
+
+```sh
+git clone git@github.com:SimonFremont-dev/Tools.git ~/.vibe/plugins/tools
+# after each release: git -C ~/.vibe/plugins/tools pull && /reload-plugins
+```
+
+## Publishing a new version
+
+1. Bump `version` in `plugin.json`.
+2. Run the gates locally — all must pass:
+   ```sh
+   gofmt -l .            # must be empty
+   go vet ./... && go test ./...
+   python3 scripts/validate_plugin.py   # manifest schema + plugin structure
+   ```
+   The same checks run in CI: `ci.yml` (Go gates) and `plugin.yml` (plugin
+   validation) on every PR and push to `main`.
+3. Tag the release. The `post-tag` git hook (`.githooks/`, enable once per
+   clone with `git config core.hooksPath .githooks`) validates the plugin and
+   packs it to `dist/tools-plugin-<version>.zip`:
+   ```sh
+   git tag v1.2.0
+   ```
+4. Publish to the private registry. Publishing to the Mistral plugin
+   library requires an interactive `mistral login` session — API keys are not
+   accepted for publish, so this step cannot run in CI and must run on the
+   machine that creates the tag:
+   ```sh
+   mistral login   # once per machine
+   TOOLS_PLUGIN_PUBLISH_CMD='mistral apps publish' git tag v1.2.0 --force
+   ```
+   Without `TOOLS_PLUGIN_PUBLISH_CMD` the hook only validates and packs.
+
 ## Relationship to the scaffold
 
 The plugin package at this repo's root is the single source of truth for the

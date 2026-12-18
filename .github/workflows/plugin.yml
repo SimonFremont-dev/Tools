@@ -1,0 +1,27 @@
+name: Plugin
+
+# Validates the tools Vibe plugin (Agent Plugins 1.0) on every merge to main
+# and every PR: manifest schema, skills/agents/hooks/knowledge structure, and
+# no unresolved placeholders. The Go gates (fmt, lint, test, build) live in
+# ci.yml; both must be green before a plugin change is merged.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: plugin validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install jsonschema
+      - run: python3 scripts/validate_plugin.py
