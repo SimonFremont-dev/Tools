@@ -1,12 +1,14 @@
 # Tools plugin hooks for Mistral Vibe.
 # Docs: https://docs.mistral.ai/vibe/code/cli/hooks
-# Commands run with the plugin root as cwd; runtime hook names are
-# prefixed `tools:` (e.g. `tools:scope-guard`).
+# Hook commands run with the session folder as cwd, so they must reference
+# plugin files through $PLUGIN_ROOT (set by Vibe for plugin hooks), never
+# relative paths. Runtime hook names are prefixed `tools:` (e.g.
+# `tools:scope-guard`).
 
 [[hooks]]
 name = "ding"
 type = "notification"
-command = "sh ai.mistral.vibe/hooks/notify.sh"
+command = "sh \"$PLUGIN_ROOT/ai.mistral.vibe/hooks/notify.sh\""
 timeout = 10.0
 strict = false
 description = "Play the ding sound (ai.mistral.vibe/hooks/sounds/totaly_spies.wav) when Vibe needs you or a turn ends."
@@ -14,7 +16,7 @@ description = "Play the ding sound (ai.mistral.vibe/hooks/sounds/totaly_spies.wa
 [[hooks]]
 name = "stop-ding"
 type = "session_end"
-command = "sh ai.mistral.vibe/hooks/notify.sh"
+command = "sh \"$PLUGIN_ROOT/ai.mistral.vibe/hooks/notify.sh\""
 timeout = 10.0
 strict = false
 description = "Play the ding sound when a Vibe session stops."
@@ -23,7 +25,7 @@ description = "Play the ding sound when a Vibe session stops."
 name = "scope-guard"
 type = "pre_tool"
 match = "re:write_file|edit|bash|process_start|process_write|run_typescript|agents_spawn"
-command = "python3 ai.mistral.vibe/hooks/guard_scope.py"
+command = "python3 \"$PLUGIN_ROOT/ai.mistral.vibe/hooks/guard_scope.py\""
 timeout = 10.0
 strict = true
 description = "Confine the orchestrate step agents (tools:<step>) to their skill's read/write/execute rights and deny force-push for every agent. Other agents are otherwise unaffected."
@@ -32,7 +34,7 @@ description = "Confine the orchestrate step agents (tools:<step>) to their skill
 name = "guard-env"
 type = "pre_tool"
 match = "re:read_file|bash|process_start"
-command = "python3 ai.mistral.vibe/hooks/guard_env.py"
+command = "python3 \"$PLUGIN_ROOT/ai.mistral.vibe/hooks/guard_env.py\""
 timeout = 10.0
 strict = true
 description = "Deny reading .env files; all other file reads stay free."
