@@ -10,10 +10,10 @@
   subdirectories of a stage named after a language or a database are overlays,
   never content. In the `database` stage each engine overlay ships
   `atlas.{{DB}}.hcl` and `.env.{{DB}}.example` (credential templates; `.env` itself stays gitignored).
-- `templates/<stage>/.vibe/hooks/user/` — user-level hooks, never copied into the
-  project: when the stage is applied, files are installed into `~/.vibe/hooks/` and
-  a `hooks.toml` snippet is merged into `~/.vibe/hooks.toml` (shared by every trusted
-  project, e.g. the `guard-env` hook that blocks reading `.env` files).
+- `templates/ai/` — only `AGENTS.md`. The AI workflow (skills, step agents,
+  hooks, rules) is not scaffolded anymore: it ships as the `tools` Vibe plugin
+  at this repo's root (`plugin.json`, `skills/`, `ai.mistral.vibe/` — see
+  [plugin.md](plugin.md)).
 - `templates/bootstrap/common/` — language-independent bootstrap files (LICENSE,
   .gitattributes, .editorconfig), merged before `bootstrap/<lang>/`; not listed as a language.
 - `prompts/` — prompt templates given to an AI agent; they are not copied into projects.

@@ -1,6 +1,11 @@
 # Mistral Vibe Code CLI hooks for this repo.
 # Docs: https://docs.mistral.ai/vibe/code/cli/hooks
 # Loaded only when this directory is a trusted folder.
+#
+# The AI workflow hooks (ding, stop-ding, scope-guard, guard-env) are no
+# longer installed here: they ship with the `tools` plugin (plugin.json +
+# ai.mistral.vibe/hooks.toml at this repo's root, installed as
+# ~/.vibe/plugins/tools). Only repo-specific hooks remain below.
 
 [[hooks]]
 name = "guard-bash"
@@ -11,12 +16,6 @@ timeout = 10.0
 strict = true
 description = "Block dangerous shell commands and force-pushes to protected branches."
 
-
-
-
-
-
-
 [[hooks]]
 name = "format-go"
 type = "post_tool"
@@ -25,40 +24,9 @@ command = "python3 .vibe/hooks/format_go.py"
 timeout = 30.0
 description = "Run gofmt on Go files after each edit and tell the agent when a file was reformatted."
 
-
-
-
-
-
-
-[[hooks]]
-name = "ding"
-type = "notification"
-command = "sh .vibe/hooks/notify.sh"
-timeout = 10.0
-strict = false
-description = "Play the ding sound (.vibe/hooks/sounds/totaly_spies.wav) when Vibe needs you or a turn ends."
-
-
 [[hooks]]
 name = "session-context"
 type = "session_start"
 command = "python3 .vibe/hooks/session_context.py"
 timeout = 10.0
 description = "Inject a pointer to AGENTS.md rules as context at session start."
-
-
-
-
-
-
-
-[[hooks]]
-name = "stop-ding"
-type = "session_end"
-command = "sh .vibe/hooks/notify.sh"
-timeout = 10.0
-strict = false
-description = "Play the ding sound when a Vibe session stops."
-
-

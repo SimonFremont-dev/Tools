@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tools",
+  "version": "1.0.0",
+  "description": "Tools — the project scaffolding workflow for Mistral Vibe: step skills (project-spec, setup-project, feature-spec, design, plan, implement, verify, help-debug, commit, pr) driven by the orchestrate skill, one subagent per step, scope-guard/notification/env-guard hooks, and the always-on practice rules as knowledge. Pairs with the `tools` Go CLI that scaffolds projects from the templates in this repository.",
+  "author": {
+    "name": "Simon Fremont",
+    "url": "https://github.com/SimonFremont-dev"
+  },
+  "homepage": "https://github.com/SimonFremont-dev/Tools",
+  "repository": "https://github.com/SimonFremont-dev/Tools",
+  "license": "Apache-2.0",
+  "keywords": ["scaffolding", "workflow", "orchestration", "skills", "agents", "hooks"],
+  "extensions": {
+    "ai.mistral.vibe": {
+      "schemaVersion": 1,
+      "displayName": "Tools",
+      "toolNamespace": "tools"
+    }
+  }
+}

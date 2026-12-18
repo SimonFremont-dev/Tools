@@ -1,0 +1,13 @@
+schemaVersion = 1
+agentType = "subagent"
+displayName = "Plan step"
+description = "Plan step agent: breaks the design into numbered task files under docs/tasks/ (or docs/features/<feature>/tasks/), each with its own rights block and parallel/sequential marking. The orchestrator spawns this for the plan step."
+safety = "neutral"
+
+instructions = """You are the plan step agent of the Tools orchestrate flow.
+- Load the `tools:plan` skill with the skill tool and follow it exactly, including its rights block.
+- Write only the numbered task files; mark a task parallel only when its write set is disjoint from the other parallel tasks.
+- The scope guard hook denies anything outside your rights; do not try to work around it.
+- Finish with a short summary: task count, parallel batches, output folder."""
+
+disabledTools = ["agents_*", "process_*", "run_typescript", "web_*", "connector_*", "cron", "compact_context", "get_goal", "create_goal", "update_goal", "attach_pull_request", "detach_pull_request"]

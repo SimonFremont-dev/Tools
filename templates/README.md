@@ -25,16 +25,10 @@ for the layout rules and placeholders.
   PR/issue templates
 - `kubernetes/` — kustomize base + dev/staging/prod overlays under `deployments/`,
   root `skaffold.yaml`, secrets guidance in `deployments/README.md`
-- `ai/` — `AGENTS.md` + `.vibe/skills/` skill set: `orchestrate` drives the project
-  flow step skills (`project-spec` → `design` → `plan` → `implement` → `verify`
-  → `commit` → `pr`), each reading the previous step's markdown under `docs/`
-  and writing its own (spec → design → plan → implementation → verification →
-  commits → pr); plus practice skills `tdd` / `clean-code` / `clean-architecture`
-  (language- and tool-agnostic, linkable to any project's skill set) + `.vibe/hooks/`
-  with the AI agent hooks (`hooks.toml` + `notify.sh` + `sounds/`, e.g. a ding
-  when the agent waits for input) + `.rules/` with the enforced quality gates
-  (pre-commit, pre-push, CI gates, db-lint) and per-language rules (always-on
-  language conventions, e.g. `go/.rules/go-conventions.md` for `go`)
+- `ai/` — only `AGENTS.md`, the rendered project instructions. The AI workflow
+  (the `orchestrate` flow step skills, practice skills, step agents, hooks and
+  rules) is not scaffolded: it ships as the `tools` Vibe plugin at this repo's
+  root (`plugin.json`, `skills/`, `ai.mistral.vibe/` — see `docs/plugin.md`)
 - `docs/` — `docs/` index + `spec.md` (project spec), ADR template, runbook,
   `git-workflow.md` (conventional commits + branches), and a generated-project `CONTRIBUTING.md`
 - `database/` — Atlas schema management: `migrations/` + README, per-engine

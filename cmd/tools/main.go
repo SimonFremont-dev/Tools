@@ -57,13 +57,13 @@ func usage() {
 
 Usage:
   tools list
-  tools new <project> --lang go --db postgres[,mysql] [--module PATH] [--dir DIR] [--tools-dir PATH]
+  tools new <project> --lang go --db postgres[,mysql] [--module PATH] [--dir DIR]
            [--stages dev,quality] [--git] [--force]
            --git also points core.hooksPath at githooks/ when the quality stage is applied
-  tools apply <stage> --dir DIR [--lang go] [--db postgres[,mysql]] [--project NAME] [--force] [--tools-dir PATH]
+  tools apply <stage> --dir DIR [--lang go] [--db postgres[,mysql]] [--project NAME] [--force]
 
-new/apply register .hooks/hooks.json into .vibe/settings.json when the
-project ships an AI hooks manifest
+The AI workflow (skills, step agents, hooks, rules) is not scaffolded anymore:
+install the tools plugin from this repo (see docs/plugin.md) and run /reload.
 
 Environment:
   TOOLS_LANG   default language for --lang (default "go")
@@ -103,7 +103,6 @@ func cmdNew(args []string) error {
 	stages := flagSet.String("stages", "", "comma-separated extra stages (dev,quality,...)")
 	gitInit := flagSet.Bool("git", false, "run git init in the new project and enable its githooks")
 	force := flagSet.Bool("force", false, "overwrite existing files")
-	toolsDir := flagSet.String("tools-dir", "", "path to Tools repo for symlinking hooks, skills, rules")
 
 	positional, err := parseArgs(flagSet, args)
 	if err != nil {
@@ -128,7 +127,7 @@ func cmdNew(args []string) error {
 
 	vars := tools.DefaultVars(project, *module, *lang, *database)
 
-	err = tools.New(project, *lang, *database, extra, target, vars, *force, *toolsDir)
+	err = tools.New(project, *lang, *database, extra, target, vars, *force)
 	if err != nil {
 		return fmt.Errorf("new: %w", err)
 	}
@@ -138,20 +137,14 @@ func cmdNew(args []string) error {
 	return setupProject(target, *gitInit)
 }
 
-// setupProject finishes a new project: register the AI hooks from
-// .hooks/hooks.json into the agent settings, then optionally git init and
-// point core.hooksPath at githooks/ when the quality stage was applied.
+// setupProject finishes a new project: optionally git init and point
+// core.hooksPath at githooks/ when the quality stage was applied.
 func setupProject(target string, gitInit bool) error {
-	err := tools.SetupAIHooks(target)
-	if err != nil {
-		return fmt.Errorf("new: setup AI hooks: %w", err)
-	}
-
 	if !gitInit {
 		return nil
 	}
 
-	err = command.RunIn(target, "git", "init")
+	err := command.RunIn(target, "git", "init")
 	if err != nil {
 		return fmt.Errorf("new: git init: %w", err)
 	}
@@ -173,7 +166,6 @@ func cmdApply(args []string) error {
 	lang := flagSet.String("lang", env.Get("TOOLS_LANG", "go"), "language template")
 	database := flagSet.String("db", env.Get("TOOLS_DB", "postgres"), "db overlay(s), comma-separated (postgres,mysql)")
 	project := flagSet.String("project", "", "project name for placeholders (default: base name of --dir)")
-	toolsDir := flagSet.String("tools-dir", "", "path to Tools repo for symlinking hooks, skills, rules")
 	force := flagSet.Bool("force", false, "overwrite existing files")
 
 	positional, err := parseArgs(flagSet, args)
@@ -196,14 +188,9 @@ func cmdApply(args []string) error {
 
 	vars := tools.DefaultVars(*project, *project, *lang, *database)
 
-	err = tools.Apply(positional[0], *lang, *database, *dir, vars, *force, *toolsDir)
+	err = tools.Apply(positional[0], *lang, *database, *dir, vars, *force)
 	if err != nil {
 		return fmt.Errorf("apply %s: %w", positional[0], err)
-	}
-
-	err = tools.SetupAIHooks(*dir)
-	if err != nil {
-		return fmt.Errorf("apply %s: setup AI hooks: %w", positional[0], err)
 	}
 
 	return nil

@@ -23,3 +23,6 @@ go.work.sum
 
 # build output
 bin/
+
+# packed plugin releases
+dist/

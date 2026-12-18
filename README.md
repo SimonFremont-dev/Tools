@@ -7,6 +7,14 @@ Two parts:
 - a Go library: `env` (load `.env` files), `command` (run/capture external commands), and the root `tools` package (the scaffold engine)
 - a `templates/` collection organized by project stage, rendered by the CLI into new projects
 
+The repo root is also a native **Mistral Vibe plugin** (`plugin.json`, Agent
+Plugins 1.0): the `templates/ai/` content — step skills, step agents, hooks and
+rules — is packaged as plugin components under `skills/` and `ai.mistral.vibe/`.
+Install it with `ln -s "$(pwd)" ~/.vibe/plugins/tools` and `/reload`; see
+[docs/plugin.md](docs/plugin.md). Usage of the CLI and new-project setup:
+[docs/using-the-tools.md](docs/using-the-tools.md) and
+[docs/setting-up-a-new-project.md](docs/setting-up-a-new-project.md).
+
 ## Usage
 
 ```sh
