@@ -1,11 +1,12 @@
 # The Tools Mistral Vibe plugin
 
 This repository is also a native [Agent Plugins 1.0](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)
-package: the repo root is the plugin directory, named `tools`. Everything the
-`templates/ai/` scaffold stage would install into a project as `.vibe/` files and
-`.rules/` files is shipped here as plugin components instead. The scaffold
-templates themselves stay in `templates/` — they are inputs to the `tools` CLI,
-not plugin components (see [using-the-tools.md](using-the-tools.md)).
+package: the repo root is the plugin directory, named `tools`. All the AI workflow
+assets (skills, step agents, hooks, rules) that used to be scaffolded into
+projects as `.vibe/` and `.rules/` files are shipped here as plugin components
+instead — the `ai` scaffold stage now renders only `AGENTS.md`. The remaining
+templates stay in `templates/` — they are inputs to the `tools` CLI, not
+plugin components (see [using-the-tools.md](using-the-tools.md)).
 
 ## Layout
 
@@ -75,11 +76,11 @@ The `tools:scope-guard` hook still confines each step agent to its skill's
 rights block and denies force-push for every agent, independently of this
 allowlist.
 
-## Keeping the two copies in sync
+## Relationship to the scaffold
 
-`templates/ai/` (consumed by `tools new` / `tools apply`) and the root plugin
-package (consumed by Vibe) mirror the same content. When you change one, change
-the other: skills live in `templates/ai/.vibe/skills/` ↔ `skills/`, agents in
-`templates/ai/.vibe/agents/` ↔ `ai.mistral.vibe/agents/`, hooks in
-`templates/ai/.vibe/hooks(.toml)` ↔ `ai.mistral.vibe/hooks(.toml)`, rules in
-`templates/ai/.rules/` ↔ `ai.mistral.vibe/knowledge/rules-*/`.
+The plugin package at this repo's root is the single source of truth for the
+AI workflow. The scaffold no longer installs any of it: `templates/ai/`
+contains only the `AGENTS.md` project-instructions template, and
+`tools new`/`tools apply` have no `--tools-dir` symlink mode or AI-hook
+registration. New projects get `AGENTS.md` from the `ai` stage and everything
+else from this plugin.

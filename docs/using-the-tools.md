@@ -18,19 +18,16 @@ go build -o bin/tools ./cmd/tools
 # scaffold a new project
 tools new <project> --lang go --db postgres[,mysql] [--module PATH] [--dir DIR]
         [--stages dev,quality,build,cicd,kubernetes,ai,docs,database] [--git] [--force]
-        [--tools-dir PATH]
 
 # add or re-apply one stage to an existing project
 tools apply <stage> --dir DIR [--lang go] [--db postgres] [--project NAME] [--force]
-        [--tools-dir PATH]
 ```
 
 - `--git` runs `git init` in the new project and points `core.hooksPath` at
   `githooks/` when the quality stage was applied.
-- `--tools-dir PATH` symlinks the `.vibe/` hooks, skills, rules and agents from
-  the Tools repo into the project instead of copying them.
-- `new`/`apply` register `.hooks/hooks.json` into `.vibe/settings.json` when the
-  project ships an AI hooks manifest.
+- The scaffold does **not** install AI assets anymore: the `ai` stage renders
+  only `AGENTS.md`. Skills, step agents, hooks and rules come from the `tools`
+  plugin ([plugin.md](plugin.md)).
 
 Environment variables: `TOOLS_LANG` (default `go`) and `TOOLS_DB` (default
 `postgres`) provide the defaults for `--lang` and `--db`.

@@ -1,7 +1,10 @@
 # AGENTS.md — agent instructions for Tools
 
-This project was scaffolded from the Tools library
-(https://github.com/SimonFremont-dev/Tools). Keep it that way.
+This repo is the Tools library (https://github.com/SimonFremont-dev/Tools)
+and, at its root, the `tools` Mistral Vibe plugin (`plugin.json`, `skills/`,
+`ai.mistral.vibe/`). The `templates/` tree holds only the scaffold stages;
+the AI workflow (skills, step agents, hooks, rules) ships as plugin
+components — see [docs/plugin.md](docs/plugin.md).
 
 ## Conventions
 
@@ -14,79 +17,92 @@ This project was scaffolded from the Tools library
   `.github/workflows/ci.yml`; never weaken them.
 - Templates and placeholder rules: `docs/conventions.md` in the Tools repo.
 
-## Changing the project setup with an agent
+## The AI workflow comes from the `tools` plugin
 
-- Hooks live in `.vibe/hooks/` — AI agent hooks (`hooks.toml`): `notify.sh` plays a
-  ding from `.vibe/hooks/sounds/` (e.g. `totaly_spies.wav`) on Notification/Stop, i.e. when
-  the agent is waiting for an instruction or an answer to continue.
-  Vibe reads `hooks.toml` directly from the project.
-- Rules live in `.rules/` — always-on conventions and good practices:
-  - Quality gates: `pre-commit`, `pre-push`, `ci-gates`, `db-lint`
-  - Language conventions: `.rules/<language>-conventions.md` (e.g., `.rules/go-conventions.md`)
-  - **Architecture**: `.rules/clean-architecture.md`
-  - **Code quality**: `.rules/clean-code.md`
-  - **Testing**: `.rules/tdd.md`
-  - **Git workflow**: `.rules/git-conventions.md`
-- Skills live in `.vibe/skills/` — this project's skill set:
-  - `orchestrate` — run the whole project OR feature flow (see workflows below)
-  - **Step skills** (user-invocable):
-    - `project-spec` — creates `docs/001-project-spec.md` (GLOBAL, one per project, includes git settings)
-    - `setup-project` — automatically executes `tools new`/`tools apply` from project spec
-    - `feature-spec` — creates `docs/features/<feature>/001-spec.md` + **git branch + draft PR opened immediately** (if git enabled)
-    - `design` — creates technical design
-    - `plan` — creates task plan
-    - `implement` — implements with TDD
-    - `verify` — runs tests and quality gates
-    - `commit` — commits to **current branch** (feature branch if git enabled)
-    - `pr` — updates the PR from **current branch to main** and confirms **all PR checks passed** (if git enabled)
-  - **Rule-based skills** (model-only, not user-invocable):
-    - `clean-architecture` — references `.rules/clean-architecture.md`
-    - `clean-code` — references `.rules/clean-code.md`
-    - `tdd` — references `.rules/tdd.md`
-    - `git-conventions` — references `.rules/git-conventions.md`
-    - These are loaded automatically by step skills when needed
-  - **Tool skills**:
-    - `sql-migrations` (Atlas: migrations/ + atlas.sum, atlas.hcl)
+This project does **not** carry its own `.vibe/skills/`, `.vibe/agents/`,
+`.vibe/hooks.toml`, `.vibe/config.toml` or `.rules/` copies: they are shipped
+once by the **tools plugin** (the Tools repo itself is an Agent Plugins 1.0
+package — `plugin.json`, `skills/`, `ai.mistral.vibe/` at its root). Install it
+user-globally, and `/reload`:
+
+```sh
+ln -s /path/to/Tools ~/.vibe/plugins/tools   # from this repo: ln -s "$(pwd)" ~/.vibe/plugins/tools
+```
+
+In this repo the plugin is the root itself, so the components live at
+`skills/`, `ai.mistral.vibe/agents/`, `ai.mistral.vibe/hooks.toml` and
+`ai.mistral.vibe/knowledge/` instead of a symlinked copy.
+
+Everything is then namespaced `tools:`:
+
+- **Skills** (`tools:<skill>`, user-invocable via `/tools:<skill>`):
+  - `tools:orchestrate` — run the whole project OR feature flow (see workflows below)
+  - **Step skills**:
+    - `tools:project-spec` — creates `docs/001-project-spec.md` (GLOBAL, one per project, includes git settings)
+    - `tools:setup-project` — automatically executes `tools new`/`tools apply` from project spec
+    - `tools:feature-spec` — creates `docs/features/<feature>/001-spec.md` + **git branch + draft PR opened immediately** (if git enabled)
+    - `tools:design` — creates technical design
+    - `tools:plan` — creates task plan
+    - `tools:implement` — implements with TDD
+    - `tools:verify` — runs tests and quality gates
+    - `tools:commit` — commits to **current branch** (feature branch if git enabled)
+    - `tools:pr` — updates the PR from **current branch to main** and confirms **all PR checks passed** (if git enabled)
+  - **Rule-based skills** (model-only): `tools:clean-architecture`, `tools:clean-code`, `tools:tdd`, `tools:git-conventions`
+  - **Tool skill**: `tools:sql-migrations` (Atlas: migrations/ + atlas.sum, atlas.hcl)
+- **Step agents** (`tools:<step>`, one per step skill, spawned by `tools:orchestrate`):
+  see the table below. The scope guard (plugin hook `tools:scope-guard`)
+  confines each step agent to its skill's read/write/execute rights block —
+  in-scope work never asks you for approval.
+- **Hooks** (plugin `tools:*`): `tools:ding` / `tools:stop-ding` play a sound
+  when the agent waits for you or the session ends; `tools:scope-guard` enforces
+  the step agents' rights; `tools:guard-env` denies reading `.env` files.
+- **Rules** (plugin knowledge `tools:rules-<name>`): always-on conventions —
+  `rules-ci-gates`, `rules-pre-commit`, `rules-pre-push`, `rules-db-lint`,
+  `rules-clean-architecture`, `rules-clean-code`, `rules-tdd`,
+  `rules-git-conventions`, `rules-<language>-conventions` (e.g. `tools:rules-go-conventions`).
+
+Project-local remnants only: `.vibe/feature-branches/` (branch/PR tracking
+files written by `tools:feature-spec`) and, optionally, a `.vibe/config.toml`
+allowlist so in-scope step commands run prompt-free (a plugin cannot ship it —
+copy the snippet from `docs/plugin.md` in the Tools repo; trim it to taste).
+
 - Re-apply a stage: `tools apply <stage> --lang go --dir . [--force]`
   (build the CLI from the Tools repo: `go build -o bin/tools ./cmd/tools`).
-- Step agents live in `.vibe/agents/` — one subagent per step skill, spawned by
-  `orchestrate` instead of running steps inline (see [Step agents](#step-agents)).
+  The `ai` stage now only renders this `AGENTS.md`.
 
 ## Step agents
 
-Each step skill also has a dedicated subagent in `.vibe/agents/<step>.toml`
-(same name as the skill). `orchestrate` spawns these agents instead of running
-the steps inline: each agent gets a fresh context with only its own skills
-loadable, and the scope guard (`.vibe/hooks/guard_scope.py`, registered in
-`.vibe/hooks.toml`) confines it to its skill's read/write/execute rights
-block — in-scope work never asks you for approval. The project
-`.vibe/config.toml` allowlists the step commands so they run prompt-free;
-that list applies session-wide, so trim it to taste.
+Each step skill also has a dedicated plugin subagent `tools:<step>` (same name
+as the skill, defined in the plugin's `ai.mistral.vibe/agents/<step>.toml`).
+`tools:orchestrate` spawns these agents instead of running the steps inline:
+each agent gets a fresh context with only its own skills loadable, and the
+scope guard confines it to its skill's rights block.
 
 | Agent | Skill it runs | May write | May run |
 |---|---|---|---|
-| `project-spec` | `project-spec` | `docs/001-project-spec.md` | read-only shell |
-| `setup-project` | `setup-project` | `docs/002-setup.md` + scaffolded files | `go build`, `bin/tools`, `git init/config`, `make` |
-| `feature-spec` | `feature-spec` | `docs/features/<feature>/`, `.vibe/feature-branches/` | branch, push, `gh pr create` |
-| `design` | `design` | design file, `docs/adr/` | read-only shell |
-| `plan` | `plan` | `docs/tasks/`, `docs/features/<feature>/tasks/` | read-only shell |
-| `implement` | `implement` | the task's own rights block | `make`, `atlas` |
-| `verify` | `verify` | verification file + gate fixes | `make` |
-| `help-debug` | `help-debug` | debug analysis file | read-only shell |
-| `commit` | `commit` | commits log | `git status/add/commit/push` |
-| `pr` | `pr` | PR info file | `git push`, `gh pr`, `gh run` |
+| `tools:project-spec` | `tools:project-spec` | `docs/001-project-spec.md` | read-only shell |
+| `tools:setup-project` | `tools:setup-project` | `docs/002-setup.md` + scaffolded files | `go build`, `bin/tools`, `git init/config`, `make` |
+| `tools:feature-spec` | `tools:feature-spec` | `docs/features/<feature>/`, `.vibe/feature-branches/` | branch, push, `gh pr create` |
+| `tools:design` | `tools:design` | design file, `docs/adr/` | read-only shell |
+| `tools:plan` | `tools:plan` | `docs/tasks/`, `docs/features/<feature>/tasks/` | read-only shell |
+| `tools:implement` | `tools:implement` | the task's own rights block | `make`, `atlas` |
+| `tools:verify` | `tools:verify` | verification file + gate fixes | `make` |
+| `tools:help-debug` | `tools:help-debug` | debug analysis file | read-only shell |
+| `tools:commit` | `tools:commit` | commits log | `git status/add/commit/push` |
+| `tools:pr` | `tools:pr` | PR info file | `git push`, `gh pr`, `gh run` |
 
 The guard denies force-push for every agent, and denies step agents any write
-to `.vibe/agents/`, `.vibe/hooks/`, `.vibe/config.toml`, `.rules/` or another
-step's input files. The main session and agents spawned without a
-`config_name` are not confined.
+to the plugin's own files or another step's input files. The main session and
+agents spawned without a `config_name` are not confined.
 
 ### Pinning a model per step agent (opt-in)
 
 Agents inherit the session's model by default. To run mechanical steps on a
 smaller, cheaper model, define an alias in your `[[models]]` (user
-`~/.vibe/config.toml` or project `.vibe/config.toml`), then set `active_model`
-(and optionally `thinking`) in the agent's `.vibe/agents/<step>.toml`:
+`~/.vibe/config.toml` or project `.vibe/config.toml`), then copy the agent
+profile out of the plugin into your project's `.vibe/agents/<step>.toml` (plugin
+files are read-only in a session) and set `active_model` (and optionally
+`thinking`):
 
 ```toml
 # ~/.vibe/config.toml
@@ -97,15 +113,13 @@ alias = "tools-small"
 ```
 
 ```toml
-# .vibe/agents/verify.toml
+# .vibe/agents/verify.toml — a regular copy of the plugin's verify.toml
 active_model = "tools-small"
 thinking = "low"
 ```
 
 An alias Vibe cannot resolve rejects the whole agent file, so check the alias
 exists first (`/model` lists them); `thinking` requires `active_model`.
-With `--tools-dir`, agent files are symlinks into the Tools repo — replace
-the symlink with a regular copy before editing one.
 
 ## Git Workflow Settings
 
@@ -126,10 +140,10 @@ the workflow:
 ```
 
 **When `Git Enabled = yes`:**
-- `setup-project` initializes git with `--git` flag
-- `feature-spec` creates a new branch for each feature, pushes it, and **opens a draft PR immediately — before any work starts**
-- `commit` commits to the current (feature) branch and pushes, keeping the PR current
-- `pr` updates the existing PR and waits until **all PR checks pass** before the work is finished
+- `tools:setup-project` initializes git with `--git` flag
+- `tools:feature-spec` creates a new branch for each feature, pushes it, and **opens a draft PR immediately — before any work starts**
+- `tools:commit` commits to the current (feature) branch and pushes, keeping the PR current
+- `tools:pr` updates the existing PR and waits until **all PR checks pass** before the work is finished
 - **All PRs must be reviewed and approved before merging**
 
 **When `Git Enabled = no`:**
@@ -139,27 +153,22 @@ the workflow:
 
 ## Rules vs Skills
 
-### Rules (`.rules/`)
-- **Always-on**: Enforced continuously, not just during specific steps
-- **Conventions**: Define HOW things should be done
-- **Enforcement**: Via hooks, CI gates, and code reviews
-- **Examples**: clean-architecture, clean-code, tdd, git-conventions, ci-gates
-
-### Skills (`.vibe/skills/`)
-- **Process-driven**: Define WHAT steps to take and WHEN
-- **Workflow**: Guide through specific tasks
-- **Invocation**: Can be user-invocable or model-only
-- **Examples**: project-spec, feature-spec, design, plan, implement, commit, pr, orchestrate
+- **Rules** = plugin knowledge (`tools:rules-*`) — always-on conventions,
+  enforced continuously: clean-architecture, clean-code, tdd, git-conventions,
+  ci-gates, pre-commit, pre-push, db-lint, and the language conventions.
+- **Skills** = plugin skills (`tools:<skill>`) — process-driven steps:
+  project-spec, feature-spec, design, plan, implement, verify, commit, pr,
+  orchestrate, sql-migrations.
 
 **Rule-based skills** (clean-architecture, clean-code, tdd, git-conventions) are
-**model-only** (not user-invocable) and simply reference the corresponding rules
-in `.rules/`. They exist to allow other skills to load them when needed.
+**model-only** (not user-invocable) and simply reference the corresponding
+`tools:rules-*` knowledge. They exist to allow other skills to load them when needed.
 
 ## Project and Feature Specifications
 
 ### Global Project Specification (`docs/001-project-spec.md`)
 
-- Created **once** per project using the `project-spec` skill
+- Created **once** per project using the `tools:project-spec` skill
 - Contains: project name, module path, language, framework, database, stages, **git settings**
 - **Always available** as context for all features
 - **Read-only** for feature development (only updated for project-wide changes)
@@ -167,7 +176,7 @@ in `.rules/`. They exist to allow other skills to load them when needed.
 
 ### Feature Specifications (`docs/features/<feature>/001-spec.md`)
 
-- Created **per feature** using the `feature-spec` skill
+- Created **per feature** using the `tools:feature-spec` skill
 - Contains: feature name, description, user stories, acceptance criteria, technical requirements
 - **References** `docs/001-project-spec.md` for global context and git settings
 - **Creates git branch** if `Git Enabled = yes` in project spec
@@ -177,33 +186,33 @@ in `.rules/`. They exist to allow other skills to load them when needed.
 
 ### Project Setup Flow (run once)
 ```
-1. project-spec     → docs/001-project-spec.md   (global context + git settings)
-2. setup-project    → docs/002-setup.md           (scaffold project)
-3. design           → docs/003-design.md         (overall architecture)
-4. plan             → docs/tasks/001-*.md, ...   (numbered task files in a subfolder)
-5. implement        → docs/005-implementation.md
-6. verify           → docs/006-verification.md
-7. commit           → docs/008-commits.md        (commits to current branch)
-8. pr               → docs/009-pr.md             (creates PR if git enabled)
+1. tools:project-spec   → docs/001-project-spec.md   (global context + git settings)
+2. tools:setup-project  → docs/002-setup.md           (scaffold project)
+3. tools:design         → docs/003-design.md         (overall architecture)
+4. tools:plan           → docs/tasks/001-*.md, ...   (numbered task files in a subfolder)
+5. tools:implement      → docs/005-implementation.md
+6. tools:verify         → docs/006-verification.md
+7. tools:commit         → docs/008-commits.md        (commits to current branch)
+8. tools:pr             → docs/009-pr.md             (creates PR if git enabled)
 ```
 
-Use `orchestrate` skill to run this entire flow automatically.
+Run `/tools:orchestrate` to drive this entire flow automatically.
 
 If `Git Enabled = yes`, the project will have git initialized and be ready for
 feature development with branches and PRs.
 
 ### Feature Development Flow (run per feature)
 ```
-1. feature-spec     → docs/features/<feature>/001-spec.md + git branch + **draft PR opened immediately** (if enabled)
-2. design           → docs/features/<feature>/002-design.md
-3. plan             → docs/features/<feature>/tasks/001-*.md, ...
-4. implement        → docs/features/<feature>/004-implementation.md
-5. verify           → docs/features/<feature>/005-verification.md
-6. commit           → docs/features/<feature>/007-commits.md (commits to feature branch + pushes)
-7. pr               → docs/features/<feature>/008-pr.md (updates PR + **all PR checks passed**)
+1. tools:feature-spec   → docs/features/<feature>/001-spec.md + git branch + **draft PR opened immediately** (if enabled)
+2. tools:design         → docs/features/<feature>/002-design.md
+3. tools:plan           → docs/features/<feature>/tasks/001-*.md, ...
+4. tools:implement      → docs/features/<feature>/004-implementation.md
+5. tools:verify         → docs/features/<feature>/005-verification.md
+6. tools:commit         → docs/features/<feature>/007-commits.md (commits to feature branch + pushes)
+7. tools:pr             → docs/features/<feature>/008-pr.md (updates PR + **all PR checks passed**)
 ```
 
-Use `orchestrate` skill to run this flow, which will automatically:
+`/tools:orchestrate` runs this flow automatically:
 - Detect existing `docs/001-project-spec.md`
 - Check git settings
 - Create feature branch if git enabled
@@ -215,18 +224,18 @@ Use `orchestrate` skill to run this flow, which will automatically:
 
 When `Git Enabled = yes`:
 
-1. **Branch Creation + PR** (in `feature-spec`):
+1. **Branch Creation + PR** (in `tools:feature-spec`):
    - Reads git settings from `docs/001-project-spec.md`
    - Creates branch: `feat/<feature-name>`, `fix/<feature-name>`, etc.
    - Switches to the new branch
    - Saves previous branch to `.vibe/feature-branches/<feature-name>.branch`
    - **Pushes the branch and opens a draft PR to main immediately** (before any work starts), recording the PR number in `.vibe/feature-branches/<feature-name>.pr`
 
-2. **Commit** (in `commit`):
+2. **Commit** (in `tools:commit`):
    - Commits to the **current branch** (feature branch)
    - **Pushes after each commit** so the open PR stays current and CI re-runs
 
-3. **PR Finalization** (in `pr`):
+3. **PR Finalization** (in `tools:pr`):
    - Updates the existing draft PR from feature branch to main (creates it only if missing)
    - Marks it ready for review once local gates are green
    - **Waits until all PR checks pass (`gh pr checks`)** — the work is not finished until they do
@@ -252,22 +261,6 @@ All feature specifications **must reference** `docs/001-project-spec.md` for:
 - Practice skills to follow
 
 This ensures consistency across all features in the project.
-
-## Rules Directory Structure
-
-```
-.rules/
-├── ci-gates.md           # CI/CD quality gates
-├── clean-architecture.md # Architecture rules (was in skills)
-├── clean-code.md          # Code quality rules (was in skills)
-├── db-lint.md            # Database linting rules
-├── git-conventions.md    # Git workflow rules (was in skills)
-├── pre-commit.md         # Pre-commit hook configuration
-├── pre-push.md           # Pre-push hook configuration
-├── tdd.md                # TDD workflow rules (was in skills)
-└── <language>/           # Language-specific rules
-    └── <language>-conventions.md
-```
 
 ## Git Configuration Reference
 
